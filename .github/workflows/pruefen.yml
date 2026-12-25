@@ -1,0 +1,42 @@
+name: Prüfen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Servertests und Stand der HTML-Datei
+        run: docker run --rm -v "$PWD":/projekt:ro -w /projekt node:24-alpine npm run pruefen
+
+      - name: Container bauen und starten
+        run: |
+          printf 'Probe-Passwort 18' > passwort.txt
+          docker compose up -d --build --wait --wait-timeout 90
+
+      - name: Container von außen prüfen
+        run: |
+          set -eu
+          b=http://127.0.0.1:8080
+          anmelden() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H 'X-Pistenplan: 1' -d "{\"passwort\":\"$1\"}" $b/api/anmelden; }
+          test "$(curl -s -o /dev/null -w '%{http_code}' $b/)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' $b/bearbeiten)" = 200
+          test "$(anmelden 'Probe-Passwort 18')" = 200
+          test "$(anmelden 'falsches Passwort')" = 401
+          docker compose exec -T pistenplan id | grep 'uid=1000(node)'
+          docker compose exec -T pistenplan touch /daten/probe
+          if docker compose exec -T pistenplan touch /app/probe; then exit 1; fi
+
+      - name: Meldungen des Containers
+        if: always()
+        run: docker compose logs --no-log-prefix || true

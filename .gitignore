@@ -1,0 +1,8 @@
+# Geheimes und Persönliches bleibt auf dem Rechner
+passwort.txt
+.env
+sicherung/
+
+node_modules/
+.DS_Store
+Thumbs.db
