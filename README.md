@@ -152,7 +152,7 @@ Startet der Server wegen einer beschädigten Datenbank nicht mehr, benennst du s
 | `server/fusszeile.mjs`, `server/sicherung.mjs` | Copyright-Text, Sicherungen |
 | `server/seite.mjs`, `server/antworten.mjs` | Auslieferung der Seite |
 | `Pistenplan.html` | fertige Seite, läuft auch allein als Datei. Wird aus `quelle/` gebaut |
-| `quelle/programm.js`, `quelle/stil.css` | Programm und Aussehen der Seite |
+| `quelle/programm.js`, `quelle/stil.css` | Programm und Aussehen der Seite, die Farben stehen ganz oben in `stil.css` |
 | `quelle/verwaltung.js` | Anmeldung und Verwaltungsfenster |
 | `quelle/pdf.js`, `quelle/schrift.mjs` | PDF erzeugen, Schriften dafür einlesen |
 | `quelle/ausgangsstand.json` | mitgelieferte Läufe, Bälle und Texte |
@@ -171,4 +171,5 @@ Bei jedem Hochladen baut GitHub den Container und prüft ihn, siehe Reiter „Ac
 - Lage der Bahnen, Wege und Gebäude: eingemessen aus Luftbildern von 2015, 2018 und 2021, © Regionalverband Ruhr, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0)
 - Straßen: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende
 - Spielspuren, Ablegepunkte und Bälle im Ausgangsstand: nach dem Pistenplan „vogelheim_26“ des 1. Essener Cobigolf-Clubs Blau-Gold e. V., „Im Video“ nach dem Videopistenplan 2022
-- Schriften: Big Shoulders Stencil und Barlow Semi Condensed, SIL Open Font License 1.1, Lizenztexte in `quelle/schriften/`. Die `.ttf` sind dieselben Schriften ohne Hinting, für das PDF umgewandelt
+- Schrift: Nunito, SIL Open Font License 1.1, Lizenztext in `quelle/schriften/`. Die `.ttf` sind dieselbe Schrift ohne Hinting, für das PDF umgewandelt
+- Farben und Aufbau orientieren sich an der Vereinsseite blau-gold-essen.de. Wappen und Fotos des Vereins sind nicht enthalten

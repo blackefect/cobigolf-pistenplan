@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
 const SYMBOL =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231D4FA3'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FFD400'/%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2302005B'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FFBC00'/%3E%3C/svg%3E";
 
 const html = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** JSON, das gefahrlos in einem script-Block stehen darf. */
@@ -56,6 +56,7 @@ export class Seite {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#02005B">
 <title>${html(plan.titel || 'Pistenplan')}</title>
 <link rel="icon" href="${SYMBOL}">
 <link rel="stylesheet" href="${this.stil}">

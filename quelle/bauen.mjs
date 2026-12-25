@@ -25,9 +25,8 @@ for (let n = 1; n <= 18; n++) {
   bilder['i' + n] = 'data:image/webp;base64,' + b64(`bilder/schraeg_${nr(n)}.webp`);
 }
 const schriften = {
-  SCHABLONE: 'big-shoulders-stencil-latin-800-normal',
-  B500: 'barlow-semi-condensed-latin-500-normal',
-  B700: 'barlow-semi-condensed-latin-700-normal',
+  N400: 'nunito-latin-400-normal',
+  N700: 'nunito-latin-700-normal',
 };
 let stil = lies('stil.css');
 for (const [k, v] of Object.entries(schriften))
@@ -61,7 +60,7 @@ const rev = 'a' + createHash('sha256').update(JSON.stringify(daten)).digest('hex
   block = (id, s) => `<script type="application/json" id="${id}">${s}</script>\n`;
 
 const s =
-  '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' +
+  '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#02005B">\n<title>' +
   html(daten.titel) +
   '</title>\n<style id="stil">' +
   stil +

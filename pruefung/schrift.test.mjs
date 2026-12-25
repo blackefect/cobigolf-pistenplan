@@ -8,7 +8,7 @@ const ORDNER = new URL('../quelle/schriften/', import.meta.url),
   dateien = readdirSync(ORDNER).filter((n) => n.endsWith('.ttf'));
 
 test('Schriften enthalten alles, was ein deutscher Text braucht', () => {
-  assert.equal(dateien.length, 3);
+  assert.equal(dateien.length, 2);
   for (const n of dateien) {
     const s = liesSchrift(readFileSync(new URL(n, ORDNER)));
     assert.equal(s.zeichen.length, s.glyphen.length);

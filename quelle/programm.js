@@ -779,10 +779,16 @@
   function zeichneKopf() {
     const E = Z.edit,
       mitSpeichern = !SERVER || E || (!!ich && stand.art === 'offen');
-    kopf.classList.toggle('arbeit', !!SERVER && mitSpeichern);
     tausche(
       kopf,
       el('div', { class: 'titel' }, el('h1', {}, D.titel || 'Pistenplan'), D.unter ? el('p', {}, D.unter) : null),
+      SERVER
+        ? knopf('admin', 'Admin', () => oeffneVerwaltung(), {
+            class: 'kn hell admin',
+            'aria-label': ich ? 'Admin, angemeldet als ' + ich.name : 'Admin',
+            title: ich ? 'Angemeldet als ' + ich.name : 'Verwaltung',
+          })
+        : null,
       el(
         'div',
         { class: 'leiste' },
@@ -873,13 +879,6 @@
         SERVER && E ? knopf('fertig', 'Fertig', () => bearbeite(false), { class: 'kn hell' }) : null,
         mitSpeichern ? standText : null,
       ),
-      SERVER
-        ? knopf('admin', 'Admin', () => oeffneVerwaltung(), {
-            class: 'kn hell admin',
-            'aria-label': ich ? 'Admin, angemeldet als ' + ich.name : 'Admin',
-            title: ich ? 'Angemeldet als ' + ich.name : 'Verwaltung',
-          })
-        : null,
     );
     zeigeStand();
   }
@@ -953,8 +952,8 @@
             class: 'feldr',
           }),
           sv('rect', { x: S[0] - 3, y: S[1] - 3, width: 58, height: 58, fill: '#FFFFFF' }),
-          sv('rect', { x: S[0], y: S[1], width: 52, height: 52, fill: '#1D4FA3' }),
-          sv('text', { x: S[0] + 26, y: S[1] + 41, class: 'kz' }, String(n)),
+          sv('rect', { x: S[0], y: S[1], width: 52, height: 52, fill: '#02005B' }),
+          sv('text', { x: S[0] + 26, y: S[1] + 39.3, class: 'kz' }, String(n)),
           sv(
             'text',
             Object.assign(
@@ -985,10 +984,10 @@
       sv(
         'g',
         { transform: 'translate(140 66) rotate(21.5)' },
-        sv('path', { d: 'M0 -58L20 40L0 28Z', fill: '#161D22' }),
-        sv('path', { d: 'M0 -58L-20 40L0 28Z', fill: '#FFFFFF', stroke: '#161D22', 'stroke-width': 2 }),
+        sv('path', { d: 'M0 -58L20 40L0 28Z', fill: '#001738' }),
+        sv('path', { d: 'M0 -58L-20 40L0 28Z', fill: '#FFFFFF', stroke: '#001738', 'stroke-width': 2 }),
       ),
-      sv('path', { d: 'M31.4 190H248.6', stroke: '#161D22', 'stroke-width': 12 }),
+      sv('path', { d: 'M31.4 190H248.6', stroke: '#001738', 'stroke-width': 12 }),
       sv('path', { d: 'M75 190H118.3M161.7 190H205.2', stroke: '#FFFFFF', 'stroke-width': 7 }),
     );
     mitFokus(() =>
@@ -1031,6 +1030,8 @@
       sv('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g),
     );
   }
+  /** Blaues Etikett mit der Bahnnummer, daneben der Untertitel. */
+  const etikett = (n) => el('span', { class: 'meta' }, el('span', { class: 'nrs' }, 'Bahn ' + n), el('span', {}, D.bahnen[n].art));
   function zeichneUebersicht() {
     const karten = el(
       'div',
@@ -1048,13 +1049,9 @@
               gehe(n);
             },
           },
-          el(
-            'span',
-            { class: 'kz1' },
-            el('span', { class: 'nrs' }, String(n)),
-            el('span', { class: 'kt' }, el('strong', {}, D.bahnen[n].name), el('span', {}, D.bahnen[n].art)),
-          ),
           skizze(n),
+          el('strong', {}, D.bahnen[n].name),
+          etikett(n),
         ),
       ),
     );
@@ -1104,8 +1101,7 @@
       b = bahn();
     tausche(
       bk,
-      el('span', { class: 'nrg' }, String(n)),
-      el('div', { class: 'bt' }, el('h2', {}, b.name), el('p', {}, b.art)),
+      el('div', { class: 'bt' }, etikett(n), el('h2', {}, b.name)),
       el(
         'div',
         { class: 'nav' },
@@ -1146,11 +1142,11 @@
     const gross = STAMM.bahnen[Z.nr].ring,
       e = sv(
         'svg',
-        { viewBox: '-50 -50 100 100', class: 'ablage' + (tun ? ' tippen' : ''), fill: 'none', stroke: '#161D22' },
+        { viewBox: '-50 -50 100 100', class: 'ablage' + (tun ? ' tippen' : ''), fill: 'none', stroke: '#001738' },
         sv('circle', { r: 48, fill: 'transparent', stroke: 'none' }),
         sv('circle', { r: 24, 'stroke-width': 4 }),
         gross ? sv('circle', { r: 34, 'stroke-width': 4 }) : null,
-        l.abl.map((q) => sv('circle', { cx: q[0] * 24, cy: -q[1] * 24, r: 7.5, fill: '#161D22', stroke: 'none' })),
+        l.abl.map((q) => sv('circle', { cx: q[0] * 24, cy: -q[1] * 24, r: 7.5, fill: '#001738', stroke: 'none' })),
       );
     if (tun)
       e.addEventListener('click', (ev) => {
@@ -1509,7 +1505,7 @@
     const r = buehne.getBoundingClientRect();
     return [sicht.x + (e.clientX - r.left) / sicht.ppm, sicht.y + (e.clientY - r.top) / sicht.ppm];
   };
-  const kugel = sv('circle', { r: 1, fill: '#FFD400', stroke: '#161D22', visibility: 'hidden' });
+  const kugel = sv('circle', { r: 1, fill: '#FFBC00', stroke: '#001738', visibility: 'hidden' });
   let zeiger = null;
   function zeichneBuehne() {
     const n = Z.nr,
@@ -1604,8 +1600,8 @@
               cx: q[0],
               cy: q[1],
               r: r + 5 * px,
-              fill: '#FFD400',
-              stroke: '#161D22',
+              fill: '#FFBC00',
+              stroke: '#001738',
               'stroke-width': 2 * px,
               'pointer-events': 'none',
             }),

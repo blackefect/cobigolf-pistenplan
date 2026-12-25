@@ -187,11 +187,11 @@
       "18": [847, 1768, 1]
     },
     "texte": [
-      [326, 2076, 0, 29, "#161D22", "Zugang"],
+      [326, 2076, 0, 29, "#001738", "Zugang"],
       [695, 2072, 0, 34, "#FFFFFF", "Vereinshaus"],
-      [1287, 1800, -81, 32, "#161D22", "Lichtenhorst"],
-      [413, 1593, 0, 32, "#161D22", "N"],
-      [362, 1795, 0, 27, "#161D22", "5 m, im H0-Modell 57 mm"]
+      [1287, 1800, -81, 32, "#001738", "Lichtenhorst"],
+      [413, 1593, 0, 32, "#001738", "N"],
+      [362, 1795, 0, 27, "#001738", "5 m, im H0-Modell 57 mm"]
     ]
   },
   "fuss": {"text": "Spielspuren, Ablegepunkte und Bälle im Ausgangsstand nach dem Pistenplan „vogelheim_26“ des 1. Essener Cobigolf-Clubs Blau-Gold e. V., „Im Video“ nach dem Videopistenplan 2022.", "links": []},

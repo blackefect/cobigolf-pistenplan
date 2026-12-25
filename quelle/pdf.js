@@ -357,7 +357,7 @@ function malerei(s, k, farbe) {
   const gr = farbe ? 96 : 100,
     c = document.createElement('canvas'),
     x = c.getContext('2d', { willReadFrequently: true }),
-    art = `${k === 'B500' ? 500 : 700} ${gr}px "Barlow Semi Condensed", system-ui, "Noto Sans", sans-serif`;
+    art = `${k === 'N400' ? 400 : 700} ${gr}px "Nunito", system-ui, "Noto Sans", sans-serif`;
   x.font = art;
   const b = x.measureText(s).width / gr;
   if (!farbe) return { b };
@@ -396,7 +396,7 @@ class PdfSeite {
     this.o.push('Q');
   }
   /** Eine Zeile Text, y ist die Grundlinie. a: schrift, gr, farbe, anker (0 links, 0.5 Mitte, 1 rechts), dreh (Grad) */
-  text(s, x, y, { schrift = 'B500', gr = 3.35, farbe = '#161D22', anker = 0, dreh = 0 } = {}) {
+  text(s, x, y, { schrift = 'N400', gr = 3.35, farbe = '#101319', anker = 0, dreh = 0 } = {}) {
     const st = this.pdf.stuecke(s, schrift),
       f = this.pdf.schrift(schrift),
       ganz = st.reduce((b, q) => b + q.b, 0) * gr,
@@ -421,7 +421,15 @@ class PdfSeite {
 }
 
 /* ---------- PDF: Pistenplan ---------- */
-const PF = { blau: '#1D4FA3', gelb: '#FFD400', tinte: '#161D22', grau: '#45525C', hell: '#C6CFD0' };
+const PF = {
+  marine: '#02005B',
+  gold: '#E6B943',
+  sonne: '#FFBC00',
+  etikett: '#0A3A6B',
+  titel: '#001738',
+  grau: '#5A6272',
+  linie: '#D5D9E2',
+};
 function pdfZeilen(pdf, s, breite, schrift, gr) {
   // Text auf Zeilen verteilen, zu lange Wörter werden getrennt
   const o = [];
@@ -476,8 +484,15 @@ function pdfLauf(s, p, farbe, dick) {
   if (w.strich) s.pfad(pfadBefehle(w.strich), Object.assign({ stroke: farbe, breite: dick, strich: [dick * 2, dick * 2] }, linie));
 }
 function pdfSchild(s, n, x, y, seite) {
-  s.kasten(x, y, seite, seite, PF.blau);
-  s.text(String(n), x + seite / 2, y + seite * 0.79, { schrift: 'SCHABLONE', gr: seite * 0.8, farbe: PF.gelb, anker: 0.5 });
+  s.kasten(x, y, seite, seite, PF.marine);
+  s.text(String(n), x + seite / 2, y + seite * 0.755, { schrift: 'N700', gr: seite * 0.71, farbe: PF.sonne, anker: 0.5 });
+}
+/** Blaues Etikett wie auf der Seite, liefert seine Breite. */
+function pdfEtikett(s, t, x, y) {
+  const b = s.pdf.breite(t, 'N400', 3.5) + 4.4;
+  s.kasten(x, y, b, 5.6, PF.etikett);
+  s.text(t, x + 2.2, y + 4.05, { gr: 3.5, farbe: '#FFFFFF' });
+  return b;
 }
 function pdfKarte(s, d, x, y, mass) {
   // Lageplan mit Spielspuren, Schildern und Namen, wie zeichneKarte
@@ -494,14 +509,14 @@ function pdfKarte(s, d, x, y, mass) {
       s.o.push('Q');
     }
     s.o.push('q', lageBefehl(`scale(${1 / PX}) translate(222 1570)`), 'q', lageBefehl('translate(140 66) rotate(21.5)'));
-    s.pfad(pfadBefehle('M0 -58L20 40L0 28Z'), { fill: PF.tinte });
-    s.pfad(pfadBefehle('M0 -58L-20 40L0 28Z'), { fill: '#FFFFFF', stroke: PF.tinte, breite: 2 });
+    s.pfad(pfadBefehle('M0 -58L20 40L0 28Z'), { fill: PF.titel });
+    s.pfad(pfadBefehle('M0 -58L-20 40L0 28Z'), { fill: '#FFFFFF', stroke: PF.titel, breite: 2 });
     s.o.push('Q');
-    s.pfad(pfadBefehle('M31.4 190H248.6'), { stroke: PF.tinte, breite: 12 });
+    s.pfad(pfadBefehle('M31.4 190H248.6'), { stroke: PF.titel, breite: 12 });
     s.pfad(pfadBefehle('M75 190H118.3M161.7 190H205.2'), { stroke: '#FFFFFF', breite: 7 });
     s.o.push('Q');
   });
-  const fett = { schrift: 'B700' };
+  const fett = { schrift: 'N700' };
   s.o.push('q', kastenPfad(x, y, (1325 / PX) * mass, (2245 / PX) * mass), 'W n'); // nichts ragt über die Karte hinaus
   for (const [tx, ty, dreh, gr, farbe, t] of K.texte) {
     const r = (dreh * Math.PI) / 180,
@@ -512,11 +527,11 @@ function pdfKarte(s, d, x, y, mass) {
     const S = K.schilder[n],
       N = K.namen[n],
       F = STAMM.bahnen[n].feld,
-      name = pdfKnapp(s.pdf, d.bahnen[n].name, L(460), 'B700', L(29));
+      name = pdfKnapp(s.pdf, d.bahnen[n].name, L(460), 'N700', L(26));
     s.kasten(X(S[0] - 3), Y(S[1] - 3), L(58), L(58), '#FFFFFF');
     pdfSchild(s, n, X(S[0]), Y(S[1]), L(52));
-    if (N[2]) s.text(name, X(N[0] + 10), Y(N[1]), Object.assign({ gr: L(29), anker: 0.5, dreh: -90 }, fett));
-    else s.text(name, X(N[0]), Y(N[1] + 26), Object.assign({ gr: L(29) }, fett));
+    if (N[2]) s.text(name, X(N[0] + 10), Y(N[1]), Object.assign({ gr: L(26), anker: 0.5, dreh: -90 }, fett));
+    else s.text(name, X(N[0]), Y(N[1] + 26), Object.assign({ gr: L(26) }, fett));
     const quer = Math.abs(Math.sin((F[4] * Math.PI) / 180)) > 0.7,
       [b, h] = quer ? [F[3], F[2]] : [F[2], F[3]];
     s.links.push({ feld: [X(F[0] - b / 2), Y(F[1] - h / 2), L(b), L(h)], ziel: 'b' + n });
@@ -529,6 +544,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
     LI = 14,
     RE = 196,
     OBEN = 14,
+    GR = 3.25, // Schriftgröße in mm, rund 9 pt
     UNTEN = 281,
     titel = d.titel.trim() || 'Pistenplan',
     datum = zeit.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),
@@ -540,12 +556,12 @@ async function pdfPlan(d, { zeit, entwurf }) {
     y = OBEN;
     return s;
   };
-  const zeilen = (t, b, schrift = 'B500', gr = 3.35) => pdfZeilen(pdf, t, b, schrift, gr);
+  const zeilen = (t, b, schrift = 'N400', gr = GR) => pdfZeilen(pdf, t, b, schrift, gr);
   /** Textzeilen als Teile einer Zelle. */
   const satz = (t, b, a = {}) => {
-    const gr = a.gr || 3.35,
-      h = gr * 1.27;
-    return zeilen(t, b, a.schrift, gr).map((q) => ({ h, male: (x, yy) => s.text(q, x, yy + gr * 0.98, a) }));
+    const gr = a.gr || GR,
+      h = gr * 1.26;
+    return zeilen(t, b, a.schrift, gr).map((q) => ({ h, male: (x, yy) => s.text(q, x, yy + gr * 0.98, Object.assign({}, a, { gr })) }));
   };
   const hoehe = (teile) => teile.reduce((h, t) => h + t.h, 0);
   /** Zellen nebeneinander. Was nicht auf die Seite passt, läuft auf der nächsten weiter. */
@@ -580,7 +596,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
   neueSeite();
 
   if (d.notiz.trim()) {
-    s.text('Notizen zur Anlage', LI, y + 5, { schrift: 'B700', gr: 5.6 });
+    s.text('Notizen zur Anlage', LI, y + 5, { schrift: 'N700', gr: 6.2, farbe: PF.titel });
     y += 9;
     reihe([{ x: LI, teile: satz(d.notiz, RE - LI, { gr: 3.7 }) }], () => {});
     y += 9;
@@ -588,11 +604,11 @@ async function pdfPlan(d, { zeit, entwurf }) {
 
   /* Bahnen */
   const SP = [
-      [14, 28, 'Lauf'],
-      [44, 57, 'Beschreibung'],
-      [104, 29, 'Ablegen'],
-      [136, 26, 'Richtung'],
-      [165, 31, 'Bälle'],
+      [14, 25, 'Lauf'],
+      [41, 57, 'Beschreibung'],
+      [101, 27, 'Ablegen'],
+      [131, 25, 'Richtung'],
+      [159, 37, 'Bälle'],
     ],
     BREIT = RE - LI,
     KREIS = 0.115; // Abschlagkreis: 100 Einheiten wie in ablBild
@@ -602,16 +618,22 @@ async function pdfPlan(d, { zeit, entwurf }) {
       [, , vw, vh] = st.vb,
       mass = Math.min(BREIT / vw, 60 / vh),
       bildHoch = vh * mass,
-      name = satz(b.name, BREIT - 14, { schrift: 'B700', gr: 5.8 }),
-      art = satz(b.art, BREIT - 14, { gr: 3.7, farbe: PF.grau }),
-      kopfHoch = Math.max(12, hoehe(name) + hoehe(art));
+      schild = pdf.breite('Bahn ' + n, 'N400', 3.5) + 4.4 + 4, // Etikett und Abstand
+      name = satz(b.name, BREIT - schild, { schrift: 'N700', gr: 6.2, farbe: PF.titel }),
+      nameBreit = name.length === 1 ? pdf.breite(b.name.trim(), 'N700', 6.2) + 5 : BREIT,
+      neben = BREIT - schild - nameBreit > 45, // Untertitel passt neben den Namen
+      art = satz(b.art, BREIT - schild - (neben ? nameBreit : 0), { gr: 3.5, farbe: PF.grau }),
+      kopfHoch = Math.max(7.6, neben ? Math.max(hoehe(name), hoehe(art) + 2.2) : hoehe(name) + hoehe(art));
     const spalten = () => {
       for (const [x, , t] of SP) s.text(t, x, y + 3, { gr: 2.9, farbe: PF.grau });
       y += 4.4;
     };
     const wieder = () => {
-      pdfSchild(s, n, LI, y, 7);
-      s.text(pdfKnapp(pdf, b.name, BREIT - 36, 'B700', 4.4) + ', Fortsetzung', LI + 10, y + 5.1, { schrift: 'B700', gr: 4.4 });
+      const x = LI + pdfEtikett(s, 'Bahn ' + n, LI, y + 0.6) + 3.5;
+      s.text(pdfKnapp(pdf, b.name, RE - x - pdf.breite(', Fortsetzung', 'N700', 4.4), 'N700', 4.4) + ', Fortsetzung', x, y + 5.1, {
+        schrift: 'N700',
+        gr: 4.4,
+      });
       y += 10;
       spalten();
     };
@@ -621,9 +643,9 @@ async function pdfPlan(d, { zeit, entwurf }) {
           h: kreisHoch,
           male: (x, hier) => {
             const [mx, my] = [x + SP[2][1] - 5, hier + kreisHoch / 2];
-            s.kreis(mx, my, 24 * KREIS, { stroke: PF.tinte, breite: 4 * KREIS });
-            if (st.ring) s.kreis(mx, my, 34 * KREIS, { stroke: PF.tinte, breite: 4 * KREIS });
-            for (const q of l.abl) s.kreis(mx + q[0] * 24 * KREIS, my - q[1] * 24 * KREIS, 7.5 * KREIS, { fill: PF.tinte });
+            s.kreis(mx, my, 24 * KREIS, { stroke: PF.titel, breite: 4 * KREIS });
+            if (st.ring) s.kreis(mx, my, 34 * KREIS, { stroke: PF.titel, breite: 4 * KREIS });
+            for (const q of l.abl) s.kreis(mx + q[0] * 24 * KREIS, my - q[1] * 24 * KREIS, 7.5 * KREIS, { fill: PF.titel });
           },
         };
       const zellen = [
@@ -631,7 +653,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
           x: SP[0][0],
           teile: [
             { h: 2.8, male: (x, hier) => s.kasten(x, hier + 0.8, 14, 1.3, l.farbe) },
-            ...satz(l.name || 'Ohne Namen', SP[0][1], { schrift: 'B700', gr: 3.8 }),
+            ...satz(l.name || 'Ohne Namen', SP[0][1], { schrift: 'N700', gr: 3.4 }),
           ],
         },
         {
@@ -648,7 +670,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
       ];
       if (!l.zeigen) {
         // In der großen Zeichnung ausgeblendet: eigene kleine, rechts unter den kurzen Angaben oder unter der Beschreibung
-        const m = Math.min(66 / vw, 19 / vh),
+        const m = Math.min(62 / vw, 18 / vh),
           klein = { h: vh * m + 1.5, male: (x, hier) => s.bild('b' + n, x, hier + 1.2, m, () => pdfLauf(s, l.p, l.farbe, 0.5 / m)) },
           drueber = Math.max(...zellen.slice(2).map((z) => hoehe(z.teile)));
         if (drueber < 40) zellen.push({ x: SP[2][0], teile: [{ h: drueber, male: () => {} }, klein] });
@@ -660,23 +682,28 @@ async function pdfPlan(d, { zeit, entwurf }) {
     const quellen = new Map();
     for (const l of b.laeufe)
       if (l.quelle.trim()) quellen.set(l.quelle.trim(), [...(quellen.get(l.quelle.trim()) || []), l.name || 'Ohne Namen']);
-    const herkunft = satz([...quellen].map(([q, namen]) => namen.join(', ') + ': ' + q).join(' '), BREIT, { gr: 2.6, farbe: PF.grau });
+    const herkunft = satz([...quellen].map(([q, namen]) => namen.join(', ') + ': ' + q).join(' '), BREIT, { gr: 2.4, farbe: PF.grau });
 
     const zeileHoch = (z) => Math.max(...z.map((q) => hoehe(q.teile))) + 2.4,
-      vorweg = 3 + kopfHoch + 2 + bildHoch + 1.5 + 4.4,
+      vorweg = 3.4 + kopfHoch + 1.6 + bildHoch + 1.5 + 4.4,
       ganz = vorweg + laeufe.reduce((h, z) => h + zeileHoch(z), 0) + hoehe(notiz) + hoehe(herkunft);
     if (y > OBEN && y + (ganz <= UNTEN - OBEN ? ganz : vorweg + Math.min(zeileHoch(laeufe[0]), 40)) > UNTEN) neueSeite();
 
     pdf.ziele['b' + n] = { name: n + ' ' + b.name, seite: pdf.seiten.length - 1, y: Math.max(0, y - 4) };
-    s.kasten(LI, y, BREIT, 0.7, PF.blau);
-    y += 3;
-    pdfSchild(s, n, LI, y, 11);
-    let hier = y - 0.8;
-    for (const t of [...name, ...art]) {
-      t.male(LI + 14, hier);
+    s.kasten(LI, y, BREIT, 0.8, PF.gold);
+    y += 3.4;
+    pdfEtikett(s, 'Bahn ' + n, LI, y + 0.7);
+    let hier = y;
+    for (const t of name) {
+      t.male(LI + schild, hier);
       hier += t.h;
     }
-    y += kopfHoch + 2;
+    if (neben) hier = y + 2.35;
+    for (const t of art) {
+      t.male(LI + schild + (neben ? nameBreit : 0), hier);
+      hier += t.h;
+    }
+    y += kopfHoch + 1.6;
     s.bild('b' + n, LI, y, mass, () =>
       b.laeufe
         .filter((l) => l.zeigen)
@@ -691,14 +718,14 @@ async function pdfPlan(d, { zeit, entwurf }) {
         neueSeite();
         wieder();
       }
-      s.strich(LI, y, RE, y, PF.hell, 0.2);
+      s.strich(LI, y, RE, y, PF.linie, 0.2);
       y += 0.8;
       reihe(z, wieder);
       y += 1.6;
     }
     if (notiz.length) reihe([{ x: LI, teile: notiz }], wieder);
     if (herkunft.length) reihe([{ x: LI, teile: herkunft }], wieder);
-    y += 7;
+    y += 6;
   }
 
   /* Hinweise am Ende */
@@ -709,25 +736,25 @@ async function pdfPlan(d, { zeit, entwurf }) {
       ...links.map((l) => ({
         h: 3.9,
         male: (x, hier) => {
-          const t = zeilen(l.name + ': ' + l.adresse, RE - LI, 'B500', 3)[0],
-            b = s.text(t, x, hier + 3, { gr: 3, farbe: PF.blau });
+          const t = zeilen(l.name + ': ' + l.adresse, RE - LI, 'N400', 3)[0],
+            b = s.text(t, x, hier + 3, { gr: 3, farbe: PF.etikett });
           s.links.push({ feld: [x, hier, b, 3.9], adresse: new URL(l.adresse).href });
         },
       })),
       ...satz(STAMM.kartenquelle, RE - LI, klein),
     ];
   if (y + 3 + Math.min(hoehe(ende), 30) > UNTEN) neueSeite();
-  s.kasten(LI, y, RE - LI, 0.7, PF.blau);
+  s.kasten(LI, y, RE - LI, 0.8, PF.gold);
   y += 3;
   reihe([{ x: LI, teile: ende }], () => {});
 
   /* Deckblatt */
   s = deckblatt;
-  const gross = zeilen(titel, 130, 'SCHABLONE', 11).slice(0, 3),
-    unter = zeilen(d.unter === URSPRUNG.unter ? 'Pistenplan mit allen 18 Bahnen' : d.unter, 130, 'B500', 4.4).slice(0, 3),
+  const gross = zeilen(titel, 130, 'N700', 9.6).slice(0, 3),
+    unter = zeilen(d.unter === URSPRUNG.unter ? 'Pistenplan mit allen 18 Bahnen' : d.unter, 130, 'N400', 4.4).slice(0, 3),
     band = 7 + gross.length * 11 + unter.length * 5.6 + 4;
-  s.kasten(0, 0, 210, band, PF.blau);
-  gross.forEach((t, i) => s.text(t, LI, 15.5 + i * 11, { schrift: 'SCHABLONE', gr: 11, farbe: PF.gelb }));
+  s.kasten(0, 0, 210, band, PF.marine);
+  gross.forEach((t, i) => s.text(t, LI, 15.5 + i * 11, { schrift: 'N700', gr: 9.6, farbe: PF.sonne }));
   unter.forEach((t, i) => s.text(t, LI, 10.5 + gross.length * 11 + i * 5.6, { gr: 4.4, farbe: '#FFFFFF' }));
   s.text(stempel, RE, band - 6.1, { gr: 3.7, farbe: '#FFFFFF', anker: 1 });
   const [, , kw, kh] = pdf.bild('karte').rahmen,
@@ -738,16 +765,16 @@ async function pdfPlan(d, { zeit, entwurf }) {
     schritt = kartenHoch / 18;
   for (const n of NRN) {
     const oben = band + 6 + (n - 1) * schritt,
-      t = zeilen(d.bahnen[n].name, RE - lx - 9.5, 'B700', 3.4).slice(0, 2);
+      t = zeilen(d.bahnen[n].name, RE - lx - 9.5, 'N700', 3.4).slice(0, 2);
     pdfSchild(s, n, lx, oben, 7.5);
-    t.forEach((q, i) => s.text(q, lx + 9.5, oben + 3 + i * 3.8, { schrift: 'B700', gr: 3.4 }));
+    t.forEach((q, i) => s.text(q, lx + 9.5, oben + 3 + i * 3.8, { schrift: 'N700', gr: 3.4 }));
     s.text('Seite ' + (pdf.ziele['b' + n].seite + 1), lx + 9.5, oben + 3 + t.length * 3.8, { gr: 2.9, farbe: PF.grau });
     s.links.push({ feld: [lx, oben, RE - lx, schritt - 1.5], ziel: 'b' + n });
   }
 
   /* Fußzeilen */
   pdf.seiten.forEach((q, i) => {
-    q.text([pdfKnapp(pdf, titel, 100, 'B500', 3), stempel].join(', '), LI, 290, { gr: 3, farbe: PF.grau });
+    q.text([pdfKnapp(pdf, titel, 100, 'N400', 3), stempel].join(', '), LI, 290, { gr: 3, farbe: PF.grau });
     q.text(`Seite ${i + 1} von ${pdf.seiten.length}`, RE, 290, { gr: 3, farbe: PF.grau, anker: 1 });
   });
   return pdf.fertig({ titel, zeit });

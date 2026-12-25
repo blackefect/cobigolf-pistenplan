@@ -15,7 +15,7 @@ import { Seite } from './seite.mjs';
 import { Sicherung } from './sicherung.mjs';
 
 const NICHT_DA =
-  '<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nicht gefunden</title><p style="margin:2em;font:18px sans-serif">Diese Seite gibt es nicht. <a href="/">Zum Pistenplan</a></p></html>\n';
+  '<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nicht gefunden</title><p style="margin:0;padding:2em;background:#02005B;color:#fff;font:18px sans-serif">Diese Seite gibt es nicht. <a style="color:#E6B943" href="/">Zum Pistenplan</a></p></html>\n';
 const KEIN_PLATZ = /EACCES|EPERM|EROFS|ENOSPC|readonly|unable to open|disk is full|disk I\/O/i;
 const PLAN_MAX = 4 * 1024 * 1024;
 const SICHERUNG_MAX = 200 * 1024 * 1024;
