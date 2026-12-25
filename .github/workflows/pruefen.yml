@@ -32,26 +32,50 @@ jobs:
       - name: Container von außen prüfen
         run: |
           set -eu
+          cat > helfer.sh <<'E'
           b=http://127.0.0.1:8080
-          seite() { curl -s -o /dev/null -w '%{http_code}' "$b$1"; }
-          anmelden() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H 'X-Pistenplan: 1' -d "{\"passwort\":\"$1\"}" $b/api/anmelden; }
-          test "$(seite /)" = 200
-          test "$(seite /bearbeiten)" = 200
-          test "$(anmelden 'Probe $HOME #18 ü')" = 200
-          test "$(anmelden 'falsches Passwort')" = 401
+          code() { curl -s -o /dev/null -w '%{http_code}' -b keks -c keks -H 'X-Pistenplan: 1' -H 'Content-Type: application/json' "$@"; }
+          anmelden() { code -d "{\"name\":\"$1\",\"passwort\":\"$2\"}" $b/api/anmelden; }
+          E
+          . ./helfer.sh
+          test "$(code $b/)" = 200
+          test "$(code $b/api/benutzer)" = 401
+          test "$(anmelden admin 'falsches Passwort')" = 401
+          test "$(anmelden admin 'Probe $HOME #18 ü')" = 200
+          test "$(code -d '{"name":"Petra","passwort":"Petra-Passwort","rolle":"bearbeiter"}' $b/api/benutzer)" = 200
+          test "$(code -X PUT -d '{"text":"© Probe","links":[]}' $b/api/fusszeile)" = 200
           docker compose exec -T pistenplan id | grep 'uid=1000(node)'
-          docker compose exec -T pistenplan touch /daten/probe
+          docker compose exec -T pistenplan ls -l /daten/pistenplan.sqlite /daten/sicherungen
           if docker compose exec -T pistenplan touch /app/probe; then exit 1; fi
 
-      - name: Neues Passwort und neue Adresse übernehmen
+      - name: Neuer Container, neues Passwort, alte Daten
         run: |
           set -eu
-          sed -i "s/^PISTENPLAN_PASSWORT=.*/PISTENPLAN_PASSWORT='Neues-Passwort-19'/; s/^PISTENPLAN_BEARBEITEN=.*/PISTENPLAN_BEARBEITEN='probe-7k2'/" .env
+          . ./helfer.sh
+          docker compose down
+          sed -i "s/^PISTENPLAN_PASSWORT=.*/PISTENPLAN_PASSWORT='Neues-Passwort-19'/" .env
           docker compose up -d --wait --wait-timeout 90
-          b=http://127.0.0.1:8080
-          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H 'X-Pistenplan: 1' -d '{"passwort":"Neues-Passwort-19"}' $b/api/anmelden)" = 200
-          test "$(curl -s -o /dev/null -w '%{http_code}' $b/probe-7k2)" = 200
-          test "$(curl -s -o /dev/null -w '%{http_code}' $b/bearbeiten)" = 404
+          curl -s $b/ | grep -q '© Probe'
+          test "$(code $b/api/benutzer)" = 401
+          test "$(anmelden admin 'Neues-Passwort-19')" = 200
+          test "$(anmelden Petra 'Petra-Passwort')" = 200
+          test "$(code $b/api/benutzer)" = 403
+
+      - name: Beschädigte Datenbank nach der Anleitung ersetzen
+        run: |
+          set -eu
+          . ./helfer.sh
+          test "$(anmelden admin 'Neues-Passwort-19')" = 200
+          curl -sf -b keks -o probe.sqlite $b/api/sicherung
+          docker compose exec -T pistenplan dd if=/dev/zero of=/daten/pistenplan.sqlite bs=1 seek=100 count=9000 conv=notrunc
+          docker compose restart
+          sleep 5
+          docker compose logs --tail 5 | grep 'FEHLER beim Start'
+          docker compose run --rm -T pistenplan mv /daten/pistenplan.sqlite /daten/pistenplan.kaputt
+          docker compose up -d --wait --wait-timeout 90
+          test "$(anmelden admin 'Neues-Passwort-19')" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b keks -H 'X-Pistenplan: 1' -H 'Content-Type: application/vnd.sqlite3' --data-binary @probe.sqlite $b/api/sicherung)" = 200
+          curl -s $b/ | grep -q '© Probe'
 
       - name: Meldungen des Containers
         if: always()

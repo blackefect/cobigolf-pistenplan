@@ -44,15 +44,26 @@ export function sendeTeil(req, res, teil) {
   res.end(req.method === 'HEAD' ? undefined : daten);
 }
 
+export function sendeDatei(res, name, typ, daten) {
+  res.writeHead(200, {
+    ...SCHUTZ,
+    'Content-Type': typ,
+    'Content-Length': daten.length,
+    'Content-Disposition': `attachment; filename="${name}"`,
+    'Cache-Control': 'no-store',
+  });
+  res.end(daten);
+}
+
 export function leite(res, ziel) {
   res.writeHead(302, { ...SCHUTZ, Location: ziel, 'Cache-Control': 'no-store', 'Content-Length': 0 });
   res.end();
 }
 
-/** Liest einen JSON-Körper. Der eigene Kopf verhindert, dass fremde Seiten im Namen des Angemeldeten schreiben. */
-export async function liesJson(req, hoechstens) {
-  const json = /^application\/json\b/i.test(req.headers['content-type'] ?? '');
-  if (!json || req.headers['x-pistenplan'] !== '1') throw new Abgelehnt(415, 'Anfrage abgelehnt.');
+/** Liest den Inhalt einer Anfrage. */
+export async function liesRoh(req, typ, hoechstens) {
+  const art = (req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+  if (art !== typ) throw new Abgelehnt(415, 'Anfrage abgelehnt.');
   const teile = [];
   let laenge = 0;
   for await (const teil of req) {
@@ -60,8 +71,13 @@ export async function liesJson(req, hoechstens) {
     if (laenge <= hoechstens) teile.push(teil); // zu viel: zu Ende lesen, aber nicht behalten
   }
   if (laenge > hoechstens) throw new Abgelehnt(413, 'Die Daten sind zu groß.');
+  return Buffer.concat(teile);
+}
+
+export async function liesJson(req, hoechstens) {
+  const roh = await liesRoh(req, 'application/json', hoechstens);
   try {
-    return JSON.parse(Buffer.concat(teile).toString('utf8'));
+    return JSON.parse(roh.toString('utf8'));
   } catch {
     throw new Abgelehnt(400, 'Die Daten sind nicht lesbar.');
   }

@@ -1,129 +1,106 @@
-// Speichert den Plan als JSON-Datei und hebt vor jedem Speichern die alte Fassung auf.
+// Der Pistenplan in der Datenbank: Jedes Speichern legt eine neue Fassung an, die neueste gilt.
 import { randomBytes } from 'node:crypto';
-import { promises as fs } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
+import { transaktion } from './datenbank.mjs';
 import { Abgelehnt } from './fehler.mjs';
 import { pruefePlan } from './plan.mjs';
 
 const BEHALTEN = 200;
 const neueRev = () => `s${Date.now().toString(36)}${randomBytes(4).toString('hex')}`;
-const kurzerText = (v) => (typeof v === 'string' && v.length <= 80 ? v : '');
-
-/** Erst daneben schreiben, dann umbenennen: So bleibt nie eine halbe Datei zurück. */
-async function schreibe(ziel, inhalt) {
-  const daneben = `${ziel}.${randomBytes(4).toString('hex')}.neu`;
-  try {
-    const datei = await fs.open(daneben, 'w', 0o640);
-    try {
-      await datei.writeFile(inhalt);
-      await datei.sync();
-    } finally {
-      await datei.close();
-    }
-    await fs.rename(daneben, ziel);
-  } catch (e) {
-    await fs.rm(daneben, { force: true }).catch(() => {});
-    throw e;
-  }
-}
 
 export class Ablage {
-  /** @param {string} ordner Datenordner @param {object} vorlage mitgelieferter Ausgangsstand @param {Function} sag Protokoll */
-  constructor(ordner, vorlage, sag) {
-    this.ordner = ordner;
-    this.datei = path.join(ordner, 'pistenplan.json');
-    this.alte = path.join(ordner, 'sicherungen');
+  constructor(db, vorlage, sag) {
+    this.db = db;
     this.vorlage = vorlage;
     this.sag = sag;
-    this.plan = null; // { rev, gespeichert, ...Plandaten }
-    this.reihe = Promise.resolve();
+    this.plan = null; // die geltende Fassung: { rev, gespeichert, ...Plandaten }
+    this.neueste = db.prepare('SELECT rev, gespeichert, daten FROM fassungen ORDER BY id DESC LIMIT 1');
+    this.eine = db.prepare('SELECT id, gespeichert, daten FROM fassungen WHERE id = ?');
+    this.uebersicht = db.prepare('SELECT id, gespeichert, benutzer, notiz FROM fassungen ORDER BY id DESC LIMIT 200');
+    this.neu = db.prepare('INSERT INTO fassungen (rev, gespeichert, benutzer, notiz, daten) VALUES (?, ?, ?, ?, ?)');
+    this.kuerze = db.prepare('DELETE FROM fassungen WHERE id <= (SELECT max(id) FROM fassungen) - ?');
   }
 
-  async pruefeOrdner() {
-    const probe = path.join(this.ordner, '.probe');
-    try {
-      await fs.mkdir(this.ordner, { recursive: true });
-      await fs.writeFile(probe, '');
-      await fs.rm(probe);
-      return true;
-    } catch (e) {
-      this.sag(
-        `ACHTUNG: In ${this.ordner} kann nicht geschrieben werden (${e.code}). Speichern geht so nicht. Der Ordner muss dem Benutzer ${process.getuid?.()} gehören.`,
-      );
-      return false;
+  /** @param {string} ordner Datenordner, in dem noch JSON-Dateien einer früheren Fassung liegen können */
+  laden(ordner) {
+    let zeile = this.neueste.get();
+    if (!zeile) {
+      transaktion(this.db, () => {
+        const { rev, ...daten } = this.vorlage;
+        this.neu.run(rev || neueRev(), '', 'Pistenplan', 'mitgelieferter Ausgangsstand', JSON.stringify(pruefePlan(daten)));
+        this.uebernimmDateien(ordner);
+      });
+      zeile = this.neueste.get();
+      this.raeumeDateienWeg(ordner);
     }
+    this.plan = { rev: zeile.rev, gespeichert: zeile.gespeichert, ...pruefePlan(JSON.parse(zeile.daten)) };
   }
 
-  async lies(datei) {
-    const roh = JSON.parse(await fs.readFile(datei, 'utf8'));
-    return { rev: kurzerText(roh.rev) || neueRev(), gespeichert: kurzerText(roh.gespeichert), ...pruefePlan(roh) };
-  }
-
-  async laden() {
-    try {
-      this.plan = await this.lies(this.datei);
-      this.sag(`Plan geladen, gespeichert ${this.plan.gespeichert || 'ohne Zeitangabe'}.`);
-      return;
-    } catch (e) {
-      if (e.code !== 'ENOENT') {
-        this.sag('ACHTUNG: pistenplan.json ist nicht lesbar:', e.message);
-        if (await this.ausSicherung()) return;
-      }
-    }
-    const { rev, ...daten } = this.vorlage;
-    this.plan = { rev: rev || neueRev(), gespeichert: '', ...pruefePlan(daten) };
-    this.sag('Noch keine eigenen Daten, es gilt der mitgelieferte Stand.');
-  }
-
-  async ausSicherung() {
-    const defekt = path.join(this.ordner, `pistenplan.defekt-${Date.now()}.json`);
-    await fs.rename(this.datei, defekt).then(
-      () => this.sag('Die defekte Datei liegt jetzt als', path.basename(defekt)),
-      () => {},
-    );
-    for (const name of (await this.sicherungen()).reverse()) {
+  /** Übernimmt pistenplan.json und die Sicherungen aus der Zeit vor der Datenbank. */
+  uebernimmDateien(ordner) {
+    const alte = path.join(ordner, 'sicherungen');
+    const namen = existsSync(alte)
+      ? readdirSync(alte)
+          .filter((n) => /^pistenplan-.*\.json$/.test(n))
+          .sort()
+      : [];
+    const dateien = [...namen.map((n) => path.join(alte, n)), path.join(ordner, 'pistenplan.json')].filter((d) => existsSync(d));
+    const vergeben = new Set([this.vorlage.rev]);
+    let zahl = 0;
+    for (const datei of dateien) {
       try {
-        this.plan = await this.lies(path.join(this.alte, name));
-        this.sag('Wiederhergestellt aus der Sicherung', name);
-        return true;
-      } catch {
-        // auch diese ist unbrauchbar, die nächste versuchen
+        const roh = JSON.parse(readFileSync(datei, 'utf8'));
+        if (!roh.gespeichert) continue; // das war nur der Ausgangsstand
+        const daten = JSON.stringify(pruefePlan(roh));
+        // Die Kennung bleibt erhalten, damit eine noch offene Seite weiter speichern kann.
+        const rev = typeof roh.rev === 'string' && roh.rev.length <= 80 && !vergeben.has(roh.rev) ? roh.rev : neueRev();
+        this.neu.run(rev, String(roh.gespeichert).slice(0, 40), 'frühere Version', 'übernommen', daten);
+        vergeben.add(rev);
+        zahl++;
+      } catch (e) {
+        this.sag(`ACHTUNG: ${path.basename(datei)} ließ sich nicht übernehmen: ${e.message}`);
       }
     }
-    return false;
+    if (zahl) this.sag(`${zahl} bisherige Fassungen in die Datenbank übernommen.`);
   }
 
-  async sicherungen() {
-    const namen = await fs.readdir(this.alte).catch(() => []);
-    return namen.filter((n) => /^pistenplan-.*\.json$/.test(n)).sort();
+  raeumeDateienWeg(ordner) {
+    for (const [von, nach] of [
+      ['pistenplan.json', 'alt-pistenplan.json'],
+      ['sicherungen', 'alt-sicherungen'],
+    ])
+      if (existsSync(path.join(ordner, von)) && !existsSync(path.join(ordner, nach)))
+        renameSync(path.join(ordner, von), path.join(ordner, nach));
   }
 
-  async sichereAlte() {
-    await fs.mkdir(this.alte, { recursive: true });
-    const zeit = new Date().toISOString().replace(/[:.]/g, '-');
-    await schreibe(path.join(this.alte, `pistenplan-${zeit}.json`), JSON.stringify(this.plan, null, 1));
-    const namen = await this.sicherungen();
-    for (const n of namen.slice(0, Math.max(0, namen.length - BEHALTEN))) await fs.rm(path.join(this.alte, n), { force: true });
-  }
-
-  /** Speichert nur, wenn die Änderung auf der aktuellen Fassung beruht. Läuft immer nacheinander. */
-  speichern(basis, daten) {
+  /** Speichert nur, wenn die Änderung auf der geltenden Fassung beruht. */
+  speichern(basis, daten, benutzer, notiz = '') {
     const neu = pruefePlan(daten);
-    const auftrag = this.reihe.then(async () => {
-      const { rev, gespeichert } = this.plan;
-      if (basis !== rev) throw new Abgelehnt(409, 'Inzwischen wurde anderswo gespeichert.', { rev, gespeichert });
-      const plan = { rev: neueRev(), gespeichert: new Date().toISOString(), ...neu };
-      await this.sichereAlte();
-      await schreibe(this.datei, JSON.stringify(plan, null, 1));
-      this.plan = plan;
-      return { rev: plan.rev, gespeichert: plan.gespeichert };
+    const { rev, gespeichert } = this.plan;
+    if (basis !== rev) throw new Abgelehnt(409, 'Inzwischen wurde anderswo gespeichert.', { rev, gespeichert });
+    const plan = { rev: neueRev(), gespeichert: new Date().toISOString(), ...neu };
+    transaktion(this.db, () => {
+      this.neu.run(plan.rev, plan.gespeichert, benutzer, notiz, JSON.stringify(neu));
+      this.kuerze.run(BEHALTEN);
     });
-    this.reihe = auftrag.catch(() => {});
-    return auftrag;
+    this.plan = plan;
+    return { rev: plan.rev, gespeichert: plan.gespeichert };
   }
 
-  /** Wartet, bis ein laufendes Speichern fertig ist. */
-  ruhe() {
-    return this.reihe;
+  liste() {
+    return this.uebersicht.all().map((f, i) => ({ ...f, aktuell: i === 0 }));
+  }
+
+  /** Die alte Fassung wird als neue gespeichert, so geht auch dabei nichts verloren. */
+  zurueckholen(id, benutzer) {
+    const f = this.eine.get(Number(id));
+    if (!f) throw new Abgelehnt(404, 'Diese Fassung gibt es nicht mehr.');
+    return this.speichern(
+      this.plan.rev,
+      JSON.parse(f.daten),
+      benutzer,
+      f.gespeichert ? `zurückgeholt vom ${f.gespeichert}` : 'zurückgeholt: Ausgangsstand',
+    );
   }
 }

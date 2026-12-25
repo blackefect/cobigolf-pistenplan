@@ -194,6 +194,7 @@
       [362, 1795, 0, 27, "#161D22", "5 m, im H0-Modell 57 mm"]
     ]
   },
-  "quellen": ["Lage der Bahnen, Wege und Gebäude eingemessen aus Luftbildern von 2015, 2018 und 2021 (© Regionalverband Ruhr, dl-de/by-2-0). Straßen: © OpenStreetMap-Mitwirkende. Bahnen und Hindernisse aus dem H0-Modell, Bewuchs und Plattenmuster sind angedeutet.", "Spielspuren, Ablegepunkte und Bälle im Ausgangsstand nach dem Pistenplan „vogelheim_26“ des 1. Essener Cobigolf-Clubs Blau-Gold e. V., „Im Video“ nach dem Videopistenplan 2022."],
+  "fuss": {"text": "Spielspuren, Ablegepunkte und Bälle im Ausgangsstand nach dem Pistenplan „vogelheim_26“ des 1. Essener Cobigolf-Clubs Blau-Gold e. V., „Im Video“ nach dem Videopistenplan 2022.", "links": []},
+  "kartenquelle": "Lage der Bahnen, Wege und Gebäude eingemessen aus Luftbildern von 2015, 2018 und 2021 (© Regionalverband Ruhr, dl-de/by-2-0). Straßen: © OpenStreetMap-Mitwirkende. Bahnen und Hindernisse aus dem H0-Modell, Bewuchs und Plattenmuster sind angedeutet.",
   "ohneSkript": "Dieser Pistenplan braucht JavaScript. Öffne die Datei am Computer in Chrome, Edge, Firefox oder Safari. In der Dateivorschau auf iPhone und iPad läuft sie nicht."
 }

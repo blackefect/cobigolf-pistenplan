@@ -7,7 +7,6 @@
   const TEILE = window.__PISTENPLAN || {},
     lies = (id) => TEILE[id] || JSON.parse(document.getElementById(id).textContent);
   const SERVER = document.getElementById('server') ? lies('server') : null; // nur am Pistenplan-Server vorhanden
-  const NURANSICHT = !!(SERVER && SERVER.ansicht);
   const STAMM = lies('stamm'),
     URSPRUNG = lies('ursprung');
   let GELADEN = lies('daten');
@@ -23,8 +22,9 @@
     ['Schwarz', '#161D22'],
   ];
   const STANDARDNAME = 'Cobigolf_Vogelheim_Pistenplan';
-  let angemeldet = !SERVER || !!SERVER.angemeldet,
+  let ich = SERVER ? SERVER.ich : null, // angemeldeter Benutzer { name, rolle }
     basis = GELADEN.rev;
+  const darf = () => !SERVER || !!ich;
   const imRahmen =
     !SERVER &&
     (() => {
@@ -404,7 +404,7 @@
     );
   }
   function ladeEntwurf() {
-    if (!speicher || !angemeldet) return;
+    if (!speicher || !darf()) return;
     try {
       raeume(4);
       const s = speicher.getItem(FACH + text(GELADEN.rev, 'r0'));
@@ -461,7 +461,7 @@
       '</style>\n</head>\n<body>\n<div id="app"></div>\n<noscript>' +
       STAMM.ohneSkript +
       '</noscript>\n' +
-      js('daten', '\n' + sicher(JSON.stringify(Object.assign({ rev }, d))) + '\n') +
+      js('daten', '\n' + sicher(JSON.stringify(Object.assign({ rev, fuss: FUSS }, d))) + '\n') +
       js('ursprung', roh('ursprung')) +
       js('stamm', roh('stamm')) +
       '<script id="programm">' +
@@ -502,8 +502,8 @@
       '.html'
     );
   }
-  function lade(inhalt, name) {
-    const u = URL.createObjectURL(new Blob([inhalt], { type: 'text/html' })),
+  function lade(inhalt, name, typ) {
+    const u = URL.createObjectURL(new Blob([inhalt], { type: typ || 'text/html' })),
       a = document.createElement('a');
     a.href = u;
     a.download = name;
@@ -558,294 +558,8 @@
       return false;
     }
   }
-  /* ---------- Pistenplan-Server ---------- */
-  async function frage(art, weg, inhalt) {
-    const a = await fetch(weg, {
-      method: art,
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'X-Pistenplan': '1' },
-      body: inhalt === undefined ? undefined : JSON.stringify(inhalt),
-    });
-    let o = {};
-    try {
-      o = await a.json();
-    } catch (e) {
-      o = {};
-    }
-    return { code: a.status, o: o || {} };
-  }
-  const KEINNETZ = 'Keine Verbindung zum Server.';
-  function fenster(titel, inhalt, knoepfe) {
-    // Dialog; liefert die Funktion zum Schliessen
-    const vorher = document.activeElement,
-      f = vorher && vorher.getAttribute ? vorher.getAttribute('data-f') : null,
-      d = el(
-        'dialog',
-        { class: 'fenster', 'aria-labelledby': 'ftitel' },
-        el('h2', { id: 'ftitel' }, titel),
-        inhalt,
-        knoepfe ? el('div', { class: 'reihe' }, knoepfe) : null,
-      );
-    const zu = () => {
-      if (d.open) d.close();
-      d.remove();
-      const z = f && [...document.querySelectorAll('[data-f]')].find((q) => q.getAttribute('data-f') === f);
-      if (z) z.focus({ preventScroll: true });
-    };
-    d.addEventListener('cancel', (e) => {
-      e.preventDefault();
-      zu();
-    });
-    document.body.append(d);
-    d.showModal();
-    return zu;
-  }
-  function anmelden(danach, grund) {
-    if (document.querySelector('.fenster')) return;
-    if (SERVER.sperre) {
-      const warum =
-        SERVER.sperre === 'kurz'
-          ? 'Das eingerichtete Passwort ist zu kurz, es braucht mindestens 8 Zeichen.'
-          : 'Auf dem Server ist noch kein Passwort eingerichtet.';
-      let zu = null;
-      zu = fenster(
-        'Bearbeiten ist noch gesperrt',
-        [
-          el('p', {}, warum),
-          el(
-            'ol',
-            { class: 'schritte' },
-            el('li', {}, 'Trag in der Datei .env bei PISTENPLAN_PASSWORT ein Passwort zwischen die Anführungszeichen ein.'),
-            el('li', {}, 'Starte im selben Ordner: docker compose up -d'),
-            el('li', {}, 'Lade diese Seite neu.'),
-          ),
-        ],
-        [el('button', { type: 'button', class: 'kn blau', onclick: () => zu() }, 'Schließen')],
-      );
-      return;
-    }
-    const eingabe = el('input', {
-        type: 'password',
-        id: 'pw',
-        name: 'password',
-        autocomplete: 'current-password',
-        required: true,
-        maxlength: 1024,
-      }),
-      fehler = el('p', { class: 'fehler', role: 'alert' }),
-      los = el('button', { type: 'submit', class: 'kn blau' }, 'Anmelden');
-    let zu = null,
-      laeuft = false;
-    const form = el(
-      'form',
-      {
-        class: 'anmelden',
-        onsubmit: async (e) => {
-          e.preventDefault();
-          if (laeuft || !eingabe.value) return;
-          laeuft = true;
-          los.disabled = true;
-          fehler.textContent = '';
-          try {
-            const a = await frage('POST', 'api/anmelden', { passwort: eingabe.value });
-            if (a.code === 200) {
-              angemeldet = true;
-              zu();
-              await frisch(a.o.rev);
-              danach();
-              return;
-            }
-            const w = a.o.warten
-              ? ' Der nächste Versuch geht in ' + (a.o.warten < 60 ? a.o.warten + ' Sekunden.' : Math.ceil(a.o.warten / 60) + ' Minuten.')
-              : '';
-            fehler.textContent =
-              (a.o.fehler || 'Anmelden hat nicht geklappt.') + (a.code === 401 ? ' Achte auf Groß- und Kleinschreibung.' : '') + w;
-            eingabe.select();
-            eingabe.focus();
-          } catch (x) {
-            fehler.textContent = KEINNETZ;
-          } finally {
-            laeuft = false;
-            los.disabled = false;
-          }
-        },
-      },
-      grund ? el('p', {}, grund) : null,
-      el('input', {
-        type: 'text',
-        name: 'username',
-        autocomplete: 'username',
-        value: 'pistenplan',
-        class: 'weg',
-        tabindex: '-1',
-        'aria-hidden': 'true',
-        readonly: true,
-      }),
-      el('div', { class: 'feld' }, el('label', { for: 'pw' }, 'Passwort'), eingabe),
-      el(
-        'label',
-        { class: 'haken', for: 'pwzeig' },
-        el('input', {
-          type: 'checkbox',
-          id: 'pwzeig',
-          onchange: (e) => {
-            eingabe.type = e.target.checked ? 'text' : 'password';
-          },
-        }),
-        el('span', {}, 'Passwort anzeigen'),
-      ),
-      fehler,
-      el('div', { class: 'reihe' }, los, el('button', { type: 'button', class: 'kn', onclick: () => zu() }, 'Abbrechen')),
-    );
-    zu = fenster('Zum Bearbeiten anmelden', form);
-    eingabe.focus();
-  }
-  function setzeServerstand(p, meldung) {
-    // andere Fassung vom Server uebernehmen
-    const d = pruefe(p);
-    halt();
-    GELADEN = p;
-    basis = p.rev;
-    faecher.clear();
-    faecher.add(p.rev);
-    D = d;
-    Z.art = 0;
-    Z.punkt = -1;
-    Z.neu = null;
-    stand = { art: 'gleich', zeit: '' };
-    clearTimeout(uhrE);
-    uhrE = 0;
-    if (meldung) melde(meldung);
-  }
-  async function frisch(rev) {
-    // nach dem Anmelden: neueste Fassung und eigener Entwurf
-    if (stand.art === 'offen') return;
-    if (rev !== basis) {
-      try {
-        const a = await frage('GET', 'api/plan');
-        if (a.code === 200) setzeServerstand(a.o);
-      } catch (e) {
-        /* alte Fassung bleibt, Speichern prueft erneut */
-      }
-    }
-    ladeEntwurf();
-  }
-  async function abmelden() {
-    schliesseMenue();
-    try {
-      await frage('POST', 'api/abmelden', {});
-    } catch (e) {
-      melde(KEINNETZ + ' Du bist noch angemeldet.');
-      return;
-    }
-    if (uhrE) entwurf();
-    location.replace('./');
-  }
-  let speichert = false;
-  async function serverSpeichern() {
-    schliesseMenue();
-    beendeZeichnen(true);
-    if (speichert) return false;
-    if (!angemeldet) {
-      anmelden(serverSpeichern);
-      return false;
-    }
-    speichert = true;
-    try {
-      const d = klon(D),
-        a = await frage('PUT', 'api/plan', { basis, daten: d });
-      if (a.code === 200) {
-        basis = a.o.rev;
-        const gleich = JSON.stringify(d) === JSON.stringify(D);
-        fertigGespeichert(a.o.rev, 'datei');
-        if (!gleich) geaendert();
-        melde('Gespeichert. Alle sehen jetzt diese Fassung.');
-        return true;
-      }
-      if (a.code === 401) {
-        angemeldet = false;
-        anmelden(serverSpeichern, 'Deine Anmeldung ist abgelaufen. Danach wird gespeichert.');
-        return false;
-      }
-      if (a.code === 409) {
-        konflikt(a.o);
-        return false;
-      }
-      melde('Nicht gespeichert: ' + (a.o.fehler || 'Der Server meldet Fehler ' + a.code + '.') + ' Dein Entwurf bleibt in diesem Browser.');
-      return false;
-    } catch (e) {
-      melde(KEINNETZ + ' Nicht gespeichert, dein Entwurf bleibt in diesem Browser.');
-      return false;
-    } finally {
-      speichert = false;
-    }
-  }
-  function konflikt(o) {
-    if (document.querySelector('.fenster')) return;
-    const wann = o.gespeichert ? 'Am ' + tagzeit(new Date(o.gespeichert)) + ' Uhr' : 'Inzwischen';
-    let zu = null;
-    zu = fenster('Es gibt eine neuere Fassung', el('p', {}, wann + ' wurde an anderer Stelle gespeichert. Welche Fassung soll gelten?'), [
-      el(
-        'button',
-        {
-          type: 'button',
-          class: 'kn blau',
-          onclick: () => {
-            basis = o.rev;
-            zu();
-            serverSpeichern();
-          },
-        },
-        'Meine Fassung speichern',
-      ),
-      el(
-        'button',
-        {
-          type: 'button',
-          class: 'kn',
-          onclick: async () => {
-            zu();
-            try {
-              const a = await frage('GET', 'api/plan');
-              if (a.code !== 200) throw new Error();
-              const alt = JSON.stringify(D);
-              setzeServerstand(a.o);
-              merke('', alt);
-              zeichne();
-              melde('Die neuere Fassung ist geladen.', 'Doch meine', () => {
-                zurueck();
-              });
-            } catch (e) {
-              melde(KEINNETZ + ' Es wurde nichts geändert.');
-            }
-          },
-        },
-        'Neuere Fassung laden',
-      ),
-      el('button', { type: 'button', class: 'kn', onclick: () => zu() }, 'Abbrechen'),
-    ]);
-  }
-  async function alsDatei() {
-    // Einzeldatei mit den Daten, die gerade zu sehen sind
-    schliesseMenue();
-    beendeZeichnen(true);
-    try {
-      const a = await fetch('vorlage.html', { credentials: 'same-origin' });
-      if (!a.ok) throw new Error();
-      const s = await a.text(),
-        neu = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        re = /(<script type="application\/json" id="daten">)[\s\S]*?(<\/script>)/;
-      if (!re.test(s)) throw new Error();
-      const h = s
-        .replace(re, (m, x, y) => x + '\n' + sicher(JSON.stringify(Object.assign({ rev: neu }, D))) + '\n' + y)
-        .replace(/<title>[\s\S]*?<\/title>/, () => '<title>' + attr(D.titel || 'Pistenplan') + '</title>');
-      lade(h, dateiname());
-      melde('Die HTML-Datei liegt bei deinen Downloads. Änderungen darin landen nicht auf dem Server.');
-    } catch (e) {
-      melde('Herunterladen hat nicht geklappt.');
-    }
-  }
+  /* @@verwaltung.js@@ */
+
   function uebernimm(f) {
     if (!f) return;
     f.text()
@@ -982,10 +696,30 @@
       'Das ist die Vorschau. Zum Bearbeiten und Speichern lade die HTML-Datei herunter und öffne sie in Chrome, Edge, Firefox oder Safari.',
     );
   else hinweisbox.remove();
-  fuss.append(...STAMM.quellen.map((q) => el('p', {}, q)));
+  let FUSS = (SERVER ? SERVER.fuss : GELADEN.fuss) || STAMM.fuss;
+  function zeichneFuss() {
+    const links = (FUSS.links || []).filter((l) => /^(https?:|mailto:)/i.test(l.adresse));
+    tausche(
+      fuss,
+      FUSS.text ? el('p', { class: 'eigen' }, FUSS.text) : null,
+      links.length
+        ? el(
+            'ul',
+            { class: 'fusslinks' },
+            links.map((l) => el('li', {}, el('a', { href: l.adresse, rel: 'noopener' }, l.name))),
+          )
+        : null,
+      el('p', { class: 'karte-quelle' }, STAMM.kartenquelle),
+    );
+  }
+  zeichneFuss();
 
   let uhrM = 0;
   function melde(t, knopftext, tun) {
+    if (fensterOffen()) {
+      wartendeMeldung = [t, knopftext, tun];
+      return;
+    }
     clearTimeout(uhrM);
     tausche(
       meldung,
@@ -1043,7 +777,8 @@
     }
   }
   function zeichneKopf() {
-    const E = Z.edit;
+    const E = Z.edit,
+      mitSpeichern = !SERVER || E || (!!ich && stand.art === 'offen');
     tausche(
       kopf,
       el('div', { class: 'titel' }, el('h1', {}, D.titel || 'Pistenplan'), D.unter ? el('p', {}, D.unter) : null),
@@ -1067,31 +802,18 @@
           el('span', {}, 'Spielspuren'),
           el('span', { class: 'sp', 'aria-hidden': 'true' }),
         ),
-        NURANSICHT
+        SERVER
           ? null
           : el(
               'button',
-              {
-                type: 'button',
-                class: 'sw',
-                role: 'switch',
-                'aria-checked': String(E),
-                'data-f': 'edit',
-                onclick: () => {
-                  if (!E && !angemeldet) {
-                    anmelden(() => bearbeite(true));
-                    return;
-                  }
-                  bearbeite(!E);
-                },
-              },
+              { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(E), 'data-f': 'edit', onclick: () => bearbeite(!E) },
               el('span', {}, 'Bearbeiten'),
               el('span', { class: 'sp', 'aria-hidden': 'true' }),
             ),
         E ? knopf('undo', zeichen('undo'), zurueck, { class: 'kn hell', 'aria-label': 'Rückgängig', title: 'Rückgängig (Strg+Z)' }) : null,
         E ? knopf('redo', zeichen('redo'), vor, { class: 'kn hell', 'aria-label': 'Wiederholen', title: 'Wiederholen (Strg+Y)' }) : null,
-        !angemeldet ? null : knopf('sichern', 'Speichern', () => speichern(false), { class: 'kn gelb', title: 'Speichern (Strg+S)' }),
-        !angemeldet
+        !mitSpeichern ? null : knopf('sichern', 'Speichern', () => speichern(false), { class: 'kn gelb', title: 'Speichern (Strg+S)' }),
+        SERVER && !E
           ? null
           : el(
               'div',
@@ -1138,12 +860,19 @@
                       },
                       { class: 'mp' },
                     ),
-                    SERVER ? knopf('m4', 'Abmelden', abmelden, { class: 'mp' }) : null,
                   )
                 : null,
             ),
-        angemeldet ? standText : null,
+        SERVER && E ? knopf('fertig', 'Fertig', () => bearbeite(false), { class: 'kn hell' }) : null,
+        mitSpeichern ? standText : null,
       ),
+      SERVER
+        ? knopf('admin', 'Admin', () => oeffneVerwaltung(), {
+            class: 'kn hell admin',
+            'aria-label': ich ? 'Admin, angemeldet als ' + ich.name : 'Admin',
+            title: ich ? 'Angemeldet als ' + ich.name : 'Verwaltung',
+          })
+        : null,
     );
     zeigeStand();
   }
@@ -2479,7 +2208,7 @@
       k = e.key.toLowerCase(),
       imFeld = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'checkbox';
     if (document.querySelector('.fenster')) return;
-    if (strg && k === 's' && angemeldet) {
+    if (strg && k === 's' && darf()) {
       e.preventDefault();
       speichern(e.shiftKey);
       return;
@@ -2540,5 +2269,4 @@
   ladeEntwurf();
   Z.nr = ausHash();
   zeichne();
-  if (SERVER && !NURANSICHT && !angemeldet) anmelden(() => bearbeite(true));
 })();

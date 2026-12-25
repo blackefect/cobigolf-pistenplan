@@ -27,6 +27,7 @@ export class Seite {
     this.teile = new Map();
     this.vorlage = quelle; // die eigenständige Datei zum Herunterladen
     this.ausgangsstand = JSON.parse(block('daten'));
+    this.fusszeile = JSON.parse(block('stamm')).fuss; // mitgelieferter Text, bis ein Admin ihn ändert
     this.ohneSkript = hole(/<noscript>([\s\S]*?)<\/noscript>/, 'noscript');
     this.stil = this.teil('stil', 'css', 'text/css', hole(/<style id="stil">([\s\S]*?)<\/style>/, 'stil'));
     this.stamm = this.teil(
@@ -56,7 +57,7 @@ export class Seite {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${html(plan.titel || 'Pistenplan')}</title>
-${zustand.ansicht ? '' : '<meta name="robots" content="noindex, nofollow">\n'}<link rel="icon" href="${SYMBOL}">
+<link rel="icon" href="${SYMBOL}">
 <link rel="stylesheet" href="${this.stil}">
 </head>
 <body>

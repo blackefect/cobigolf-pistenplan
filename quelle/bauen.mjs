@@ -31,7 +31,9 @@ const schriften = {
 let stil = lies('stil.css');
 for (const [k, v] of Object.entries(schriften))
   stil = stil.replace(`@@${k}@@`, () => `data:font/woff2;base64,${b64(`schriften/${v}.woff2`)}`);
-const programm = lies('programm.js');
+const MARKE = '/* @@verwaltung.js@@ */';
+if (!lies('programm.js').includes(MARKE)) throw new Error('In programm.js fehlt die Stelle für verwaltung.js.');
+const programm = lies('programm.js').replace(MARKE, () => lies('verwaltung.js'));
 if (/<\/script|<!--/i.test(programm) || /<\/style|@@/i.test(stil))
   throw new Error('programm.js oder stil.css enthält Zeichenfolgen, die eine HTML-Datei zerreißen.');
 const rev = 'a' + createHash('sha256').update(JSON.stringify(daten)).digest('hex').slice(0, 12),
