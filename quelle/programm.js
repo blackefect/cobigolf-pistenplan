@@ -779,6 +779,7 @@
   function zeichneKopf() {
     const E = Z.edit,
       mitSpeichern = !SERVER || E || (!!ich && stand.art === 'offen');
+    kopf.classList.toggle('arbeit', !!SERVER && mitSpeichern);
     tausche(
       kopf,
       el('div', { class: 'titel' }, el('h1', {}, D.titel || 'Pistenplan'), D.unter ? el('p', {}, D.unter) : null),
@@ -810,6 +811,12 @@
               el('span', {}, 'Bearbeiten'),
               el('span', { class: 'sp', 'aria-hidden': 'true' }),
             ),
+        knopf('pdf', pdfLaeuft ? 'PDF …' : 'PDF', alsPdf, {
+          class: 'kn hell',
+          title: 'Den ganzen Pistenplan als PDF herunterladen',
+          'aria-label': 'Ganzen Pistenplan als PDF herunterladen',
+          disabled: pdfLaeuft,
+        }),
         E ? knopf('undo', zeichen('undo'), zurueck, { class: 'kn hell', 'aria-label': 'Rückgängig', title: 'Rückgängig (Strg+Z)' }) : null,
         E ? knopf('redo', zeichen('redo'), vor, { class: 'kn hell', 'aria-label': 'Wiederholen', title: 'Wiederholen (Strg+Y)' }) : null,
         !mitSpeichern ? null : knopf('sichern', 'Speichern', () => speichern(false), { class: 'kn gelb', title: 'Speichern (Strg+S)' }),
@@ -993,6 +1000,8 @@
       ),
     );
   }
+
+  /* @@pdf.js@@ */
 
   /* ---------- Uebersicht ---------- */
   function skizze(n) {

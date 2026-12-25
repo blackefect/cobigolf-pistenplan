@@ -135,6 +135,9 @@ a.kn{text-decoration:none}
 .fenster select{min-height:44px;padding:0 10px;border:2px solid #7B8790;border-radius:0;background:#FFFFFF;font:inherit;color:inherit}.feld select{width:100%}
 .fuss .eigen{white-space:pre-line}.fusslinks{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0;padding:0;list-style:none}.fusslinks a{color:#123672;font-weight:700}
 .fehler{color:#B0000C;font-weight:700}.fehler:empty{display:none}
+/* Reicht der Platz nicht, rutschen die Knöpfe unter den Titel. Der Admin-Knopf bleibt oben rechts. */
+@media (max-width:1439px){.kopf.arbeit .titel{flex:1 1 0}.kopf.arbeit .leiste{order:3;flex:1 0 100%}.kopf.arbeit .admin{align-self:flex-start}}
+@media (max-width:760px){.kopf .titel{flex:1 1 0}.kopf .leiste{order:3;flex:1 0 100%}.kn.admin{align-self:flex-start}}
 @media (max-width:999px){
 .kopf{padding:12px 16px}.vorschau{padding:10px 16px}
 .seite{display:block}.karte{position:static}.blatt{max-height:none}.inbahn .karte{display:none}
@@ -142,7 +145,6 @@ a.kn{text-decoration:none}
 .angaben{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
-.kopf .titel{flex:1 1 0}.kopf .leiste{order:3;flex:1 0 100%}.kn.admin{align-self:flex-start}
 .anlegen{grid-template-columns:minmax(0,1fr)}.taten{width:100%}
 .stand{flex:1 0 100%;width:100%}
 .eine.breit{grid-column:auto}

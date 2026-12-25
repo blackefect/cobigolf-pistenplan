@@ -3,6 +3,7 @@
 //   node quelle/bauen.mjs --pruefen  prüft nur, ob Pistenplan.html zum Quellstand passt
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { liesSchrift } from './schrift.mjs';
 
 const Q = new URL('./', import.meta.url),
   ZIEL = new URL('../Pistenplan.html', import.meta.url);
@@ -31,9 +32,29 @@ const schriften = {
 let stil = lies('stil.css');
 for (const [k, v] of Object.entries(schriften))
   stil = stil.replace(`@@${k}@@`, () => `data:font/woff2;base64,${b64(`schriften/${v}.woff2`)}`);
-const MARKE = '/* @@verwaltung.js@@ */';
-if (!lies('programm.js').includes(MARKE)) throw new Error('In programm.js fehlt die Stelle für verwaltung.js.');
-const programm = lies('programm.js').replace(MARKE, () => lies('verwaltung.js'));
+let programm = lies('programm.js');
+for (const teil of ['verwaltung.js', 'pdf.js']) {
+  const marke = `/* @@${teil}@@ */`;
+  if (!programm.includes(marke)) throw new Error(`In programm.js fehlt die Stelle für ${teil}.`);
+  programm = programm.replace(marke, () => lies(teil));
+}
+// Dieselben Schriften als TrueType, denn WOFF2 lässt sich nicht in ein PDF einbetten.
+const pdfSchriften = Object.fromEntries(
+  Object.entries(schriften).map(([k, v]) => [k, liesSchrift(readFileSync(new URL(`schriften/${v}.ttf`, Q)))]),
+);
+// pdf.js übersetzt die Bilder in PDF-Befehle und kennt nur diese Bausteine.
+for (const [k, v] of Object.entries(bilder)) {
+  if (!v.startsWith('<svg')) continue;
+  const fremd = [
+    ...[...v.matchAll(/<([a-z][\w:]*)/gi)].map((m) => m[1]).filter((t) => !['svg', 'g', 'path', 'circle', 'rect'].includes(t)),
+    ...[...v.matchAll(/ d="([^"]*)"/g)].flatMap((m) => m[1].match(/[^MmLlHhVvCcQqZz\d\s.,-]/g) ?? []),
+    ...[...v.matchAll(/ transform="([^"]*)"/g)]
+      .flatMap((m) => m[1].match(/[a-z]+/gi))
+      .filter((t) => !['translate', 'scale', 'rotate'].includes(t)),
+    ...(v.match(/url\(|style=|class=| (?:opacity|fill-rule|clip-path|mask)=/g) ?? []),
+  ];
+  if (fremd.length) throw new Error(`Bild ${k} enthält Bausteine, die das PDF nicht kennt: ${[...new Set(fremd)].join(', ')}`);
+}
 if (/<\/script|<!--/i.test(programm) || /<\/style|@@/i.test(stil))
   throw new Error('programm.js oder stil.css enthält Zeichenfolgen, die eine HTML-Datei zerreißen.');
 const rev = 'a' + createHash('sha256').update(JSON.stringify(daten)).digest('hex').slice(0, 12),
@@ -49,7 +70,7 @@ const s =
   '</noscript>\n' +
   block('daten', '\n' + sicher({ rev, ...daten }) + '\n') +
   block('ursprung', sicher(daten)) +
-  block('stamm', sicher({ ...stamm, bilder })) +
+  block('stamm', sicher({ ...stamm, bilder, schriften: pdfSchriften })) +
   '<script id="programm">' +
   programm +
   '</script>\n</body>\n</html>\n';

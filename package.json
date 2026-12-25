@@ -1,6 +1,6 @@
 {
   "name": "cobigolf-pistenplan",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Interaktiver Pistenplan der Cobigolfanlage Essen-Vogelheim",
   "private": true,
   "type": "module",
@@ -9,6 +9,6 @@
   },
   "scripts": {
     "bauen": "node quelle/bauen.mjs",
-    "pruefen": "node quelle/bauen.mjs --pruefen && node --test pruefung/server.test.mjs"
+    "pruefen": "node quelle/bauen.mjs --pruefen && node --test pruefung/server.test.mjs pruefung/schrift.test.mjs"
   }
 }

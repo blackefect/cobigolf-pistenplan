@@ -50,6 +50,18 @@ Zu einem früheren Stand zurück: `git log --oneline` ansehen, dann `git checkou
 - Die versteckte Seite gibt es nicht mehr, `/bearbeiten` führt zur normalen Seite. Die Zeile `PISTENPLAN_BEARBEITEN` in der `.env` kannst du löschen.
 - Gibt es noch keine `.env`, sondern eine `passwort.txt`: `.env.beispiel` als `.env` kopieren und das Passwort dort eintragen.
 
+## Als PDF herunterladen
+
+Der Knopf „PDF“ oben auf der Seite lädt den ganzen Pistenplan als PDF im Format A4 herunter, auch ohne Anmeldung:
+
+- Seite 1: Lageplan mit Spielspuren und Verzeichnis der Bahnen
+- Danach jede Bahn mit großer Zeichnung, allen Läufen, Ablegepunkten, Richtung, Bällen und Notizen
+- Zum Schluss Copyright, Links und Kartenquellen
+
+Läufe, die in Übersicht und Karte ausgeblendet sind, stehen mit einer eigenen kleinen Zeichnung in der Tabelle. Das PDF zeigt immer den Stand, der gerade im Browser zu sehen ist. Sind darin noch ungespeicherte Änderungen, steht „Entwurf“ darauf.
+
+Es entsteht im Browser aus Vektoren, bleibt also beim Drucken in jeder Größe scharf. Verzeichnis und Lageplan sind am Bildschirm anklickbar.
+
 ## Verwaltung
 
 Der Knopf „Admin“ oben rechts öffnet nach der Anmeldung dieses Fenster:
@@ -142,6 +154,7 @@ Startet der Server wegen einer beschädigten Datenbank nicht mehr, benennst du s
 | `Pistenplan.html` | fertige Seite, läuft auch allein als Datei. Wird aus `quelle/` gebaut |
 | `quelle/programm.js`, `quelle/stil.css` | Programm und Aussehen der Seite |
 | `quelle/verwaltung.js` | Anmeldung und Verwaltungsfenster |
+| `quelle/pdf.js`, `quelle/schrift.mjs` | PDF erzeugen, Schriften dafür einlesen |
 | `quelle/ausgangsstand.json` | mitgelieferte Läufe, Bälle und Texte |
 | `quelle/bilder/`, `quelle/stamm.json` | Lageplan, Bahnen und ihre Lage auf der Karte |
 | `pruefung/` | automatische Prüfungen des Servers |
@@ -158,4 +171,4 @@ Bei jedem Hochladen baut GitHub den Container und prüft ihn, siehe Reiter „Ac
 - Lage der Bahnen, Wege und Gebäude: eingemessen aus Luftbildern von 2015, 2018 und 2021, © Regionalverband Ruhr, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0)
 - Straßen: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende
 - Spielspuren, Ablegepunkte und Bälle im Ausgangsstand: nach dem Pistenplan „vogelheim_26“ des 1. Essener Cobigolf-Clubs Blau-Gold e. V., „Im Video“ nach dem Videopistenplan 2022
-- Schriften: Big Shoulders Stencil und Barlow Semi Condensed, SIL Open Font License 1.1, Lizenztexte in `quelle/schriften/`
+- Schriften: Big Shoulders Stencil und Barlow Semi Condensed, SIL Open Font License 1.1, Lizenztexte in `quelle/schriften/`. Die `.ttf` sind dieselben Schriften ohne Hinting, für das PDF umgewandelt
