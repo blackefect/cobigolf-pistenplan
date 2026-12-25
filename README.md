@@ -14,36 +14,39 @@ Du brauchst [Docker](https://docs.docker.com/get-started/get-docker/) und Git.
        git clone https://github.com/blackefect/cobigolf-pistenplan.git
        cd cobigolf-pistenplan
 
-2. Im Ordner eine Datei `passwort.txt` anlegen, erste Zeile ist dein Passwort mit mindestens 8 Zeichen. Ohne diese Datei startet der Container nicht.
-3. Wenn du Port oder versteckte Adresse ändern willst: `.env.beispiel` als `.env` kopieren und anpassen.
+2. Vorlage für die Einstellungen kopieren:
+
+       cp .env.beispiel .env
+
+3. Die Datei `.env` öffnen und bei `PISTENPLAN_PASSWORT` zwischen den Anführungszeichen dein Passwort eintragen, mindestens 8 Zeichen. Am besten änderst du dort auch gleich das Wort für die versteckte Seite.
 4. Starten:
 
-       docker compose up -d --build
+       docker compose up -d
 
 5. Im Browser öffnen:
 
    - Ansicht für alle: `http://localhost:8080`
-   - Bearbeiten: `http://localhost:8080/bearbeiten`
+   - Bearbeiten: `http://localhost:8080/bearbeiten` oder dein eigenes Wort
 
    Von anderen Geräten im Netz steht statt `localhost` die IP-Adresse des Rechners.
 
-`passwort.txt` und `.env` bleiben auf deinem Rechner. Git ignoriert beide.
+Die `.env` bleibt auf deinem Rechner. Git nimmt sie nicht auf, und Updates ändern sie nicht.
 
 ## Updates holen
 
     git pull
-    docker compose up -d --build
+    docker compose up -d
 
 Passwort, Einstellungen und alle gespeicherten Änderungen bleiben erhalten. Auch das Grundbild auffrischen:
 
     docker compose build --pull
     docker compose up -d
 
-Zu einem früheren Stand zurück: `git log --oneline` ansehen, dann `git checkout <Kennung>` und neu bauen. Mit `git checkout main` geht es wieder zum neuesten Stand.
+Zu einem früheren Stand zurück: `git log --oneline` ansehen, dann `git checkout <Kennung>` und `docker compose up -d`. Mit `git checkout main` geht es wieder zum neuesten Stand.
 
-### Umstieg von der ZIP-Fassung
+### Umstieg von einer Fassung mit `passwort.txt`
 
-`passwort.txt` aus dem alten Ordner in den neuen kopieren und dort starten. Der neue Container übernimmt die gespeicherten Daten, weil das Projekt gleich heißt. Eigene Werte für Port und versteckte Adresse kommen in die `.env`.
+Das Passwort steht jetzt in der `.env`. Also einmalig `.env.beispiel` als `.env` kopieren, falls es sie noch nicht gibt, dort das Passwort bei `PISTENPLAN_PASSWORT` eintragen und `docker compose up -d` ausführen. Deine gespeicherten Daten bleiben erhalten, `passwort.txt` kannst du löschen.
 
 ## Bearbeiten
 
@@ -57,21 +60,33 @@ Was du im Browser änderst, liegt im Docker-Volume und nicht in diesem Repositor
 
 ## Einstellungen
 
-In der `.env`, danach `docker compose up -d`:
+Alles steht in der `.env`. Nach jeder Änderung genügt `docker compose up -d`.
 
 | Eintrag | Bedeutung | Standard |
 | --- | --- | --- |
+| `PISTENPLAN_PASSWORT` | Passwort zum Bearbeiten, mindestens 8 Zeichen | keiner, muss gesetzt sein |
+| `PISTENPLAN_BEARBEITEN` | Wort für die versteckte Seite | `bearbeiten` |
 | `PISTENPLAN_PORT` | Port auf deinem Rechner | `8080` |
-| `PISTENPLAN_BEARBEITEN` | Wort der versteckten Adresse | `bearbeiten` |
 | `PISTENPLAN_PROXY` | `1`, wenn ein Reverse Proxy mit HTTPS davor steht | `0` |
 
-Das Passwort änderst du in `passwort.txt`, danach `docker compose restart`. Alle bisherigen Anmeldungen sind damit ungültig. Kann der Server die Datei unter Linux nicht lesen, hilft `chmod 644 passwort.txt`.
+Lass das Passwort in den einfachen Anführungszeichen stehen, dann sind auch Zeichen wie `$` und `#` erlaubt. Nur `'` und `\` gehen nicht. Ein neues Passwort meldet alle ab.
 
-Ohne Passwortdatei, zum Beispiel in Portainer: statt `PISTENPLAN_PASSWORT_DATEI` die Variable `PISTENPLAN_PASSWORT` setzen und beide `secrets`-Abschnitte weglassen.
+In Portainer trägst du dieselben Namen unter „Environment variables“ ein, dort ohne Anführungszeichen.
+
+## Wenn etwas nicht klappt
+
+Die Meldungen erscheinen beim Start oder mit `docker compose logs`:
+
+| Meldung | Bedeutung |
+| --- | --- |
+| `Passwort geladen (17 Zeichen).` | Alles gut. Stimmt die Zahl nicht mit deinem Passwort überein, fehlen in der `.env` die einfachen Anführungszeichen. |
+| `Das Passwort hat nur 6 Zeichen` | Ein längeres Passwort eintragen, dann `docker compose up -d` |
+| `In der Datei .env fehlt das Passwort` | Die `.env` fehlt, liegt im falschen Ordner oder das Passwort ist leer |
+| `Bearbeiten: /…` | Unter dieser Adresse liegt die versteckte Seite |
 
 ## Aus dem Internet erreichbar machen
 
-Nur über HTTPS, sonst geht das Passwort unverschlüsselt durchs Netz. Stelle einen Reverse Proxy davor (Caddy, Traefik, Nginx Proxy Manager) und setze `PISTENPLAN_PROXY=1`. Läuft der Proxy auf demselben Rechner, setze `PISTENPLAN_PORT=127.0.0.1:8080`, damit niemand an ihm vorbeikommt. Beispiel für Caddy:
+Nur über HTTPS, sonst geht das Passwort unverschlüsselt durchs Netz. Stelle einen Reverse Proxy davor (Caddy, Traefik, Nginx Proxy Manager) und setze `PISTENPLAN_PROXY='1'`. Läuft der Proxy auf demselben Rechner, setze `PISTENPLAN_PORT='127.0.0.1:8080'`, damit niemand an ihm vorbeikommt. Beispiel für Caddy:
 
     plan.example.de {
         reverse_proxy 127.0.0.1:8080
@@ -93,7 +108,11 @@ Eine ältere Fassung zurückholen: anmelden, „Mehr“, „Daten aus anderer Da
 
 | Pfad | Inhalt |
 | --- | --- |
-| `server.mjs` | Server mit Anmeldung, Speichern und Sicherungen, ohne Zusatzpakete |
+| `server/start.mjs` | Start und Adressen des Servers, ohne Zusatzpakete |
+| `server/einstellungen.mjs` | Einstellungen und Passwort aus der `.env` |
+| `server/anmeldung.mjs` | Passwortprüfung, Sitzungen, Bremse gegen Raten |
+| `server/ablage.mjs`, `server/plan.mjs` | Speichern, Sicherungen, Prüfung der Daten |
+| `server/seite.mjs`, `server/antworten.mjs` | Auslieferung der Seite |
 | `Pistenplan.html` | fertige Seite, läuft auch allein als Datei. Wird aus `quelle/` gebaut |
 | `quelle/programm.js`, `quelle/stil.css` | Programm und Aussehen der Seite |
 | `quelle/ausgangsstand.json` | mitgelieferte Läufe, Bälle und Texte |

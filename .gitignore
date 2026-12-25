@@ -1,7 +1,7 @@
 # Geheimes und Persönliches bleibt auf dem Rechner
 passwort.txt
-.env
 sicherung/
+.env
 
 node_modules/
 .DS_Store
