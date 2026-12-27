@@ -44,7 +44,7 @@ Im Browser `http://localhost:8080` öffnen, von anderen Geräten mit der IP-Adre
 
 Benutzer, Einstellungen und alle gespeicherten Änderungen bleiben erhalten.
 
-Wer nicht automatisch die neueste Fassung möchte, setzt `PISTENPLAN_VERSION`, zum Beispiel auf `1.5.0`. Alle Versionen stehen unter [Releases](https://github.com/blackefect/cobigolf-pistenplan/releases).
+Wer nicht automatisch die neueste Fassung möchte, setzt `PISTENPLAN_VERSION`, zum Beispiel auf `1.5.0`. Alle veröffentlichten Versionen stehen beim [Image](https://github.com/blackefect/cobigolf-pistenplan/pkgs/container/cobigolf-pistenplan).
 
 ### Umstieg von Version 1.4 oder älter
 
