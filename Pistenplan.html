@@ -134,7 +134,8 @@ noscript{display:block;max-width:40em;margin:40px auto;padding:0 20px;font-size:
 .fuss .eigen{white-space:pre-line;overflow-wrap:anywhere}
 .fusslinks{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:1080px;margin:34px auto 0;padding:30px 0 0;border-top:2px solid #8A8A86;list-style:none}
 .fusslinks a{display:inline-block;padding:4px 8px;color:var(--gold);text-decoration:none}.fusslinks a:hover{text-decoration:underline}.fusslinks a:focus-visible{outline-color:#FFFFFF}
-.fuss .karte-quelle{margin-top:30px;color:#B9B8D6;font-size:14px}
+.fuss .karte-quelle,.fuss .karte-zusatz{color:#B9B8D6;font-size:14px}.fuss .karte-quelle{margin-top:30px}
+.fuss .karte-zusatz{margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
 
 /* Meldungen und Fenster */
 .meldung{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100vw - 32px));display:flex;align-items:center;gap:18px;padding:14px 20px;border-top:5px solid var(--gold);background:var(--marine);color:#FFFFFF;box-shadow:0 10px 34px rgba(2,0,60,.4);visibility:hidden;opacity:0}
@@ -165,6 +166,7 @@ noscript{display:block;max-width:40em;margin:40px auto;padding:0 20px;font-size:
 .zeilenform{display:flex;flex-wrap:wrap;align-items:end;gap:10px}.zeilenform .feld{flex:1 1 240px}
 .anlegen{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px 18px;margin-top:14px;align-items:end}.anlegen .reihe{margin-top:0}.anlegen .feld:nth-child(3),.anlegen .reihe:last-child{grid-column:1/-1}
 .anlegen.einspaltig{grid-template-columns:minmax(0,1fr)}.anlegen.schmal{max-width:420px}.anlegen h3{margin:10px 0 -8px}
+.fest{padding:2px 0 2px 16px;border-left:3px solid var(--gold);font-size:15px;line-height:1.5}
 .fehler{color:var(--rot);font-weight:700}.fehler:empty{display:none}
 
 @media (max-width:999px){
@@ -1417,6 +1419,7 @@ async function bereichBenutzer({ flaeche, ruf, sag, hier }, fertig) {
 
 function bereichFuss({ flaeche, ruf, sag }) {
   const t = el('textarea', { id: 'fz-text', rows: 5, maxlength: 5000, value: FUSS.text }),
+    zusatz = el('textarea', { id: 'fz-zusatz', rows: 5, maxlength: 5000, value: FUSS.zusatz || '', 'aria-describedby': 'fz-zusatz-hilfe' }),
     liste = el('div', { class: 'mehr' });
   let nr = 0;
   const neueZeile = (l) => {
@@ -1444,11 +1447,11 @@ function bereichFuss({ flaeche, ruf, sag }) {
         onsubmit: async (e) => {
           e.preventDefault();
           const links = [...liste.children].map((z) => z.lies()).filter((l) => l.name.trim() || l.adresse.trim()),
-            o = await ruf('PUT', 'api/fusszeile', { text: t.value, links });
+            o = await ruf('PUT', 'api/fusszeile', { text: t.value, links, zusatz: zusatz.value });
           if (!o) return;
           FUSS = o;
           zeichneFuss();
-          sag('Gespeichert. Der Text steht jetzt unten auf der Seite.');
+          sag('Gespeichert. Die Angaben stehen jetzt unten auf der Seite.');
         },
       },
       el('div', { class: 'feld' }, el('label', { for: 'fz-text' }, 'Copyright und Hinweise am Seitenende'), t),
@@ -1463,10 +1466,19 @@ function bereichFuss({ flaeche, ruf, sag }) {
           el('span', {}, 'Link'),
         ]),
       ),
+      el('h3', {}, 'Kartendaten'),
+      el('p', { class: 'hilfe' }, 'Dieser Hinweis steht immer da, weil die Lizenzen der Kartendaten ihn verlangen:'),
+      el('p', { class: 'fest' }, STAMM.kartenquelle),
       el(
-        'p',
-        { class: 'hilfe' },
-        'Der Hinweis zu Luftbildern und Straßen steht immer darunter, weil die Lizenzen der Kartendaten ihn verlangen.',
+        'div',
+        { class: 'feld' },
+        el('label', { for: 'fz-zusatz' }, 'Weitere Angaben'),
+        zusatz,
+        el(
+          'p',
+          { class: 'hilfe', id: 'fz-zusatz-hilfe' },
+          'Steht direkt unter dem Hinweis, auf der Seite und im PDF. Jede Zeile beginnt dort neu.',
+        ),
       ),
       el('div', { class: 'reihe' }, el('button', { type: 'submit', class: 'kn blau' }, 'Speichern')),
     ),
@@ -1726,6 +1738,7 @@ function bereichKonto({ flaeche, ruf, sag }) {
           )
         : null,
       el('p', { class: 'karte-quelle' }, STAMM.kartenquelle),
+      FUSS.zusatz ? el('p', { class: 'karte-zusatz' }, FUSS.zusatz) : null,
     );
   }
   zeichneFuss();
@@ -2927,6 +2940,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
         },
       })),
       ...satz(STAMM.kartenquelle, RE - LI, klein),
+      ...(FUSS.zusatz ? satz(FUSS.zusatz, RE - LI, klein) : []),
     ];
   // Passen sie nicht mehr unter die letzten Bahnen, stehen sie auf Seite 1 unter dem Lageplan. Nur sehr lange brauchen eigene Seiten.
   const endeHoch = hoehe(ende) + 3,

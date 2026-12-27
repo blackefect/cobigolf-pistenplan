@@ -44,7 +44,7 @@ Im Browser `http://localhost:8080` öffnen, von anderen Geräten mit der IP-Adre
 
 Benutzer, Einstellungen und alle gespeicherten Änderungen bleiben erhalten.
 
-Wer nicht automatisch die neueste Fassung möchte, setzt `PISTENPLAN_VERSION`, zum Beispiel auf `1.7.0`. Alle veröffentlichten Versionen stehen beim [Image](https://github.com/blackefect/cobigolf-pistenplan/pkgs/container/cobigolf-pistenplan).
+Wer nicht automatisch die neueste Fassung möchte, setzt `PISTENPLAN_VERSION`, zum Beispiel auf `1.8.0`. Alle veröffentlichten Versionen stehen beim [Image](https://github.com/blackefect/cobigolf-pistenplan/pkgs/container/cobigolf-pistenplan).
 
 ### Umstieg von Version 1.6 oder älter
 
@@ -93,7 +93,7 @@ Der Knopf „Admin“ oben rechts öffnet nach der Anmeldung dieses Fenster:
 | Pistenplan | Das Bearbeiten starten: Läufe, Bälle, Ablegepunkte, Notizen, Titel | alle Benutzer |
 | Fassungen | Sehen, wer wann gespeichert hat, und eine frühere Fassung zurückholen | alle Benutzer |
 | Benutzer | Anlegen, Rolle ändern, sperren, neues Passwort setzen, löschen | Admins |
-| Copyright | Text am Seitenende und Links wie Impressum und Datenschutz | Admins |
+| Copyright | Text am Seitenende, Links wie Impressum und Datenschutz, weitere Angaben zu den Kartendaten | Admins |
 | Sicherung | Die ganze Datenbank herunterladen oder einspielen | Admins |
 | Mein Konto | Eigenes Passwort ändern | alle Benutzer |
 
@@ -103,7 +103,7 @@ Der Knopf „Admin“ oben rechts öffnet nach der Anmeldung dieses Fenster:
 - Speichern zwei Leute gleichzeitig, fragt der Plan, welche Fassung gelten soll.
 - Nach 12 Stunden ohne Zugriff ist eine neue Anmeldung nötig.
 - Änderungen aus der einzelnen HTML-Datei holst du beim Bearbeiten über „Mehr“, „Daten aus anderer Datei übernehmen“, „Speichern“ herein.
-- Der Hinweis zu Luftbildern und Straßen steht immer unter dem eigenen Copyright-Text, weil die Lizenzen der Kartendaten ihn verlangen.
+- Der Hinweis zu Luftbildern und Straßen steht immer unter dem eigenen Copyright-Text, weil die Lizenzen der Kartendaten ihn verlangen. Unter „Weitere Angaben“ ergänzt du ihn um eigene Zeilen, sie erscheinen direkt darunter und auch im PDF.
 
 ### Passwort vergessen
 
@@ -118,7 +118,7 @@ In Portainer stehen sie unter „Environment variables“, sonst in der `.env`. 
 | `PISTENPLAN_PASSWORT` | Passwort für den Benutzer `admin`, mindestens 8 Zeichen | keiner, muss gesetzt sein |
 | `PISTENPLAN_PORT` | Port auf deinem Rechner | `8080` |
 | `PISTENPLAN_PROXY` | `1`, wenn ein Reverse Proxy mit HTTPS davor steht | `0` |
-| `PISTENPLAN_VERSION` | Feste Version statt der neuesten, zum Beispiel `1.7.0` | `latest` |
+| `PISTENPLAN_VERSION` | Feste Version statt der neuesten, zum Beispiel `1.8.0` | `latest` |
 
 In der `.env` lässt du das Passwort in den einfachen Anführungszeichen stehen, dann sind auch Zeichen wie `$` und `#` erlaubt. Nur `'` und `\` gehen nicht. In Portainer trägst du es ohne Anführungszeichen ein.
 

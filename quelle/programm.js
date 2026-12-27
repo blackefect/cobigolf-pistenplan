@@ -783,6 +783,7 @@
           )
         : null,
       el('p', { class: 'karte-quelle' }, STAMM.kartenquelle),
+      FUSS.zusatz ? el('p', { class: 'karte-zusatz' }, FUSS.zusatz) : null,
     );
   }
   zeichneFuss();

@@ -919,6 +919,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
         },
       })),
       ...satz(STAMM.kartenquelle, RE - LI, klein),
+      ...(FUSS.zusatz ? satz(FUSS.zusatz, RE - LI, klein) : []),
     ];
   // Passen sie nicht mehr unter die letzten Bahnen, stehen sie auf Seite 1 unter dem Lageplan. Nur sehr lange brauchen eigene Seiten.
   const endeHoch = hoehe(ende) + 3,

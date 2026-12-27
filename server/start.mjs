@@ -104,7 +104,7 @@ async function starte() {
       /^\/api\/fusszeile$/,
       'admin',
       async (req, res) => {
-        angaben.setze('fusszeile', pruefeFusszeile(await liesJson(req, 65536)));
+        angaben.setze('fusszeile', pruefeFusszeile(await liesJson(req, 131072)));
         return gut(req, res, fusszeile());
       },
     ],

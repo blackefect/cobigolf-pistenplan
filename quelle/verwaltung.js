@@ -584,6 +584,7 @@ async function bereichBenutzer({ flaeche, ruf, sag, hier }, fertig) {
 
 function bereichFuss({ flaeche, ruf, sag }) {
   const t = el('textarea', { id: 'fz-text', rows: 5, maxlength: 5000, value: FUSS.text }),
+    zusatz = el('textarea', { id: 'fz-zusatz', rows: 5, maxlength: 5000, value: FUSS.zusatz || '', 'aria-describedby': 'fz-zusatz-hilfe' }),
     liste = el('div', { class: 'mehr' });
   let nr = 0;
   const neueZeile = (l) => {
@@ -611,11 +612,11 @@ function bereichFuss({ flaeche, ruf, sag }) {
         onsubmit: async (e) => {
           e.preventDefault();
           const links = [...liste.children].map((z) => z.lies()).filter((l) => l.name.trim() || l.adresse.trim()),
-            o = await ruf('PUT', 'api/fusszeile', { text: t.value, links });
+            o = await ruf('PUT', 'api/fusszeile', { text: t.value, links, zusatz: zusatz.value });
           if (!o) return;
           FUSS = o;
           zeichneFuss();
-          sag('Gespeichert. Der Text steht jetzt unten auf der Seite.');
+          sag('Gespeichert. Die Angaben stehen jetzt unten auf der Seite.');
         },
       },
       el('div', { class: 'feld' }, el('label', { for: 'fz-text' }, 'Copyright und Hinweise am Seitenende'), t),
@@ -630,10 +631,19 @@ function bereichFuss({ flaeche, ruf, sag }) {
           el('span', {}, 'Link'),
         ]),
       ),
+      el('h3', {}, 'Kartendaten'),
+      el('p', { class: 'hilfe' }, 'Dieser Hinweis steht immer da, weil die Lizenzen der Kartendaten ihn verlangen:'),
+      el('p', { class: 'fest' }, STAMM.kartenquelle),
       el(
-        'p',
-        { class: 'hilfe' },
-        'Der Hinweis zu Luftbildern und Straßen steht immer darunter, weil die Lizenzen der Kartendaten ihn verlangen.',
+        'div',
+        { class: 'feld' },
+        el('label', { for: 'fz-zusatz' }, 'Weitere Angaben'),
+        zusatz,
+        el(
+          'p',
+          { class: 'hilfe', id: 'fz-zusatz-hilfe' },
+          'Steht direkt unter dem Hinweis, auf der Seite und im PDF. Jede Zeile beginnt dort neu.',
+        ),
       ),
       el('div', { class: 'reihe' }, el('button', { type: 'submit', class: 'kn blau' }, 'Speichern')),
     ),

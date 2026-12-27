@@ -315,14 +315,22 @@ test('eigenes Passwort: altes nötig, andere Geräte werden abgemeldet', async (
 test('Copyright und Links: speichern, prüfen, ausliefern', async () => {
   const k = await als(H),
     setze = (d) => ruf(H, 'PUT', '/api/fusszeile', d, k);
-  const gut = { text: '© 2026 Verein </script><b>', links: [{ name: 'Impressum', adresse: 'https://example.org/impressum?a=1&b=2' }] };
-  assert.deepEqual((await setze(gut)).j, gut);
+  const gut = {
+    text: '© 2026 Verein </script><b>',
+    links: [{ name: 'Impressum', adresse: 'https://example.org/impressum?a=1&b=2' }],
+    zusatz: 'Fotos: Verein </script>\nVermessung: 2026',
+  };
+  assert.deepEqual((await setze({ text: 'wie bis Version 1.7', links: [] })).j, { text: 'wie bis Version 1.7', links: [], zusatz: '' });
+  assert.deepEqual((await setze({ ...gut, zusatz: `  ${gut.zusatz}\n\n` })).j, gut);
   const s = (await ruf(H, 'GET', '/')).text;
   assert.ok(s.includes('© 2026 Verein \\u003c/script>') && !s.includes('Verein </script>'));
+  assert.ok(s.includes('Vermessung: 2026'));
   for (const d of [
     { text: 5, links: [] },
     { text: 'x'.repeat(5001), links: [] },
     { text: 'x' },
+    { text: 'x', links: [], zusatz: 5 },
+    { text: 'x', links: [], zusatz: 'x'.repeat(5001) },
     { text: 'x', links: [{ name: 'Böse', adresse: 'javascript:alert(1)' }] },
     { text: 'x', links: [{ name: 'Böse', adresse: ' data:text/html,x' }] },
     { text: 'x', links: [{ name: '', adresse: 'https://example.org' }] },

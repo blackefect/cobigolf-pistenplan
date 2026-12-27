@@ -1,4 +1,4 @@
-// Copyright-Text und Links am Seitenende.
+// Copyright-Text, Links und weitere Angaben zu den Kartendaten am Seitenende.
 import { Abgelehnt } from './fehler.mjs';
 
 function pruefeAdresse(adresse) {
@@ -11,11 +11,13 @@ function pruefeAdresse(adresse) {
 
 export function pruefeFusszeile(d) {
   if (typeof d?.text !== 'string' || d.text.length > 5000) throw new Abgelehnt(400, 'Der Text ist ungültig oder zu lang.');
+  const zusatz = d.zusatz ?? ''; // fehlt bei Daten bis Version 1.7
+  if (typeof zusatz !== 'string' || zusatz.length > 5000) throw new Abgelehnt(400, 'Die weiteren Angaben sind ungültig oder zu lang.');
   if (!Array.isArray(d.links) || d.links.length > 10) throw new Abgelehnt(400, 'Es sind höchstens 10 Links möglich.');
   const links = d.links.map((l) => {
     const name = typeof l?.name === 'string' ? l.name.trim() : '';
     if (!name || name.length > 80) throw new Abgelehnt(400, 'Jeder Link braucht eine Beschriftung mit höchstens 80 Zeichen.');
     return { name, adresse: pruefeAdresse(l.adresse) };
   });
-  return { text: d.text.trim(), links };
+  return { text: d.text.trim(), links, zusatz: zusatz.trim() };
 }
