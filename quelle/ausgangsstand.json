@@ -37,7 +37,7 @@
         {
           "id": "1b",
           "name": "Vorlauf",
-          "farbe": "#1C9412",
+          "farbe": "#007FD0",
           "zeigen": true,
           "text": "Im flachen Bogen direkt ins Loch.",
           "ablegen": "links oder Mitte",
@@ -120,7 +120,7 @@
         {
           "id": "3b",
           "name": "Vorlauf",
-          "farbe": "#1C9412",
+          "farbe": "#007FD0",
           "zeigen": true,
           "text": "Zwischen den Balken durch und direkt ins Loch.",
           "ablegen": "rechts, Mitte oder links",
@@ -160,12 +160,12 @@
           "richtung": "von links nach rechts",
           "baelle": "3D 133, 213, 263, Nifo 2, Nifo 3, Classic 1",
           "mehr": [],
-          "quelle": "Linie nach dem Pistenplan des Vereins, Tempo geschätzt. Gestrichelt: verdeckt.",
+          "quelle": "Linie nach dem Pistenplan des Vereins, Tempo geschätzt.",
           "dauer": 6.2,
           "p": [
             [3.99, -0.7, 1, 0, null],
             [24.18, 0.55, 0, 0, null],
-            [45.98, 0.26, 0, 1, null],
+            [45.98, 0.26, 0, 0, null],
             [52.25, -0.13, 0, 0, null],
             [70.63, -2.1, 1, 0, null],
             [67.69, -0.51, 0, 0, null],
@@ -192,11 +192,11 @@
           "richtung": "mittig heben",
           "baelle": "langsamer Lieblingsball",
           "mehr": [],
-          "quelle": "Linie nach dem Pistenplan des Vereins, Tempo geschätzt. Gestrichelt: im Flug.",
+          "quelle": "Linie nach dem Pistenplan des Vereins, Tempo geschätzt.",
           "dauer": 4.6,
           "p": [
             [4.02, 0, 1, 0, null],
-            [37.93, 0, 0, 1, null],
+            [37.93, 0, 0, 0, null],
             [141.63, 0, 0, 0, null],
             [153.45, 0, 1, 0, null]
           ]
@@ -235,7 +235,7 @@
         {
           "id": "6b",
           "name": "Vorlauf",
-          "farbe": "#1C9412",
+          "farbe": "#007FD0",
           "zeigen": true,
           "text": "Über die Rampe und direkt ins Loch.",
           "ablegen": "Mitte oder leicht rechts",
@@ -470,7 +470,7 @@
         {
           "id": "11b",
           "name": "Mit Schleife",
-          "farbe": "#1C9412",
+          "farbe": "#007FD0",
           "zeigen": true,
           "text": "Über beide Steine an die hintere Bande und in einer Schleife rechts herum ins Loch.",
           "ablegen": "ganz links",
@@ -576,13 +576,13 @@
           "richtung": "gerade ist sicher, rechte Seite für das Ass",
           "baelle": "Nifo 3",
           "mehr": [],
-          "quelle": "Linie nach dem Pistenplan des Vereins, Tempo geschätzt. Gestrichelt: verdeckt.",
+          "quelle": "Linie nach dem Pistenplan des Vereins, Tempo geschätzt.",
           "dauer": 6.4,
           "p": [
             [4.02, -0.6, 1, 0, null],
             [50.86, 0.85, 1, 0, null],
             [49.81, 0.96, 0, 0, null],
-            [49.25, 0, 1, 1, null],
+            [49.25, 0, 1, 0, null],
             [52.92, -0.05, 0, 0, null],
             [56.1, -0.36, 0, 0, null],
             [60.05, -0.4, 0, 0, null],
@@ -603,13 +603,13 @@
           "richtung": "gerade, schneller",
           "baelle": "Tantogardens BGK 2013",
           "mehr": [],
-          "quelle": "Linie nach dem Pistenplan des Vereins, Tempo geschätzt. Gestrichelt: verdeckt.",
+          "quelle": "Linie nach dem Pistenplan des Vereins, Tempo geschätzt.",
           "dauer": 7.6,
           "p": [
             [4.02, -0.6, 1, 0, null],
             [50.86, 0.85, 1, 0, null],
             [49.81, 0.96, 0, 0, null],
-            [49.25, 0, 1, 1, null],
+            [49.25, 0, 1, 0, null],
             [53.47, 0.12, 0, 0, null],
             [55.34, 0.37, 0, 0, null],
             [70.34, 2.36, 1, 0, null],
@@ -730,7 +730,7 @@
         {
           "id": "16c",
           "name": "Rücklauf",
-          "farbe": "#1C9412",
+          "farbe": "#D8000F",
           "zeigen": true,
           "text": "Durch den mittleren Auslauf links an die hintere Bande und zurück ins Loch.",
           "ablegen": "Mitte",
@@ -808,7 +808,7 @@
         {
           "id": "17c",
           "name": "Rücklauf",
-          "farbe": "#007FD0",
+          "farbe": "#D8000F",
           "zeigen": true,
           "text": "Über das Dreieck an die hintere Bande und zurück ins Loch.",
           "ablegen": "leicht links",
@@ -867,7 +867,7 @@
         {
           "id": "18b",
           "name": "Vorlauf",
-          "farbe": "#1C9412",
+          "farbe": "#007FD0",
           "zeigen": true,
           "text": "Links abprallen, durch den mittleren Auslauf und direkt ins Loch.",
           "ablegen": "ganz rechts",

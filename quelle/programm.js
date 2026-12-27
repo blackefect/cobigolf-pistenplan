@@ -2,7 +2,7 @@
 /* Pistenplan Cobigolf Essen-Vogelheim: ansehen und bearbeiten.
    Laeuft als einzelne Datei (speichert in sich selbst) oder am Pistenplan-Server (speichert dort nach Anmeldung).
    Einheiten: mm im Massstab 1:87, x vom Abschlag zum Loch, y nach unten (rechts vom Spieler).
-   Punkt eines Laufs: [x, y, Bande 1/0, ab hier gestrichelt 1/0, Zeit in s oder null] */
+   Punkt eines Laufs: [x, y, Bande 1/0, immer 0 (früher Strichelung), Zeit in s oder null] */
 (() => {
   const TEILE = window.__PISTENPLAN || {},
     lies = (id) => TEILE[id] || JSON.parse(document.getElementById(id).textContent);
@@ -55,7 +55,7 @@
             rund(zahl(+q[0], g[0], g[2], 0)),
             rund(zahl(+q[1], g[1], g[3], 0)),
             q[2] ? 1 : 0,
-            q[3] ? 1 : 0,
+            0,
             typeof q[4] === 'number' && isFinite(q[4]) ? q[4] : null,
           ])
       : [];
@@ -66,7 +66,6 @@
       ];
     p[0][2] = 1;
     p[p.length - 1][2] = 1;
-    p[p.length - 1][3] = 0;
     return {
       id: text(l.id) || neueId(),
       name: text(l.name, 'Lauf'),
@@ -82,10 +81,24 @@
       richtung: text(l.richtung),
       baelle: text(l.baelle),
       mehr: Array.isArray(l.mehr) ? l.mehr.filter((q) => q && typeof q === 'object').map((q) => ({ k: text(q.k), v: text(q.v) })) : [],
-      quelle: text(l.quelle),
+      quelle: text(l.quelle).replace(/ Gestrichelt: (verdeckt|im Flug|verdeckt oder im Flug, ergänzt)\.$/, ''), // Strichelung gibt es nicht mehr
       dauer: zahl(l.dauer, 0.5, 60, 5),
       p,
     };
+  }
+  /** Jeder Schlag einer Bahn bekommt eine eigene Farbe. Der erste behält seine, solange es genug Farben gibt. */
+  function eigeneFarben(laeufe) {
+    const alle = new Set(laeufe.map((l) => l.farbe.toUpperCase())),
+      belegt = new Set();
+    for (const l of laeufe) {
+      const frei = belegt.has(l.farbe.toUpperCase()) && FARBEN.find((q) => !alle.has(q[1]));
+      if (frei) {
+        l.farbe = frei[1];
+        alle.add(frei[1]);
+      }
+      belegt.add(l.farbe.toUpperCase());
+    }
+    return laeufe;
   }
   function pruefe(d) {
     if (!d || typeof d !== 'object' || !d.bahnen) throw new Error('Keine Pistenplan-Daten gefunden.');
@@ -102,7 +115,7 @@
         name: text(b.name),
         art: text(b.art),
         notiz: text(b.notiz),
-        laeufe: l.length ? l : [pruefeLauf({ name: 'Lauf 1' }, n)],
+        laeufe: l.length ? eigeneFarben(l) : [pruefeLauf({ name: 'Lauf 1' }, n)],
       };
     }
     return o;
@@ -171,20 +184,81 @@
     const A = abschnitte(p),
       M = (q) => 'M' + zz(q[0]) + ' ' + zz(q[1]),
       L = (q) => 'L' + zz(q[0]) + ' ' + zz(q[1]);
-    let fest = '',
-      strich = '',
-      alles = '',
-      vor = -1;
+    let alles = '';
     const teile = A.map((q, i) => {
-      const s = q.slice(1).map(L).join(''),
-        h = p[i][3] ? 1 : 0;
+      const s = q.slice(1).map(L).join('');
       alles += (i ? '' : M(q[0])) + s;
-      if (h) strich += (vor === 1 ? '' : M(q[0])) + s;
-      else fest += (vor === 0 ? '' : M(q[0])) + s;
-      vor = h;
       return M(q[0]) + s;
     });
-    return { fest, strich, alles, teile, A };
+    return { alles, teile, A };
+  }
+  /** Punkte auf der Linie in gleichmäßigem Abstand. */
+  function raster(p, schritt) {
+    const o = [];
+    let rest = 0;
+    for (const q of abschnitte(p))
+      for (let i = 1; i < q.length; i++) {
+        const [x, y] = q[i - 1],
+          dx = q[i][0] - x,
+          dy = q[i][1] - y,
+          l = Math.hypot(dx, dy);
+        let t = rest;
+        for (; t < l; t += schritt) o.push([x + (dx * t) / l, y + (dy * t) / l]);
+        rest = t - l;
+      }
+    return o;
+  }
+  const versatzMerk = new Map();
+  /**
+   * Laufen Schläge ein Stück auf derselben Linie, würde einer den anderen verdecken und scheinbar die Farbe wechseln.
+   * Diese Verschiebungen [dx, dy] legen sie dort nebeneinander, sodass jeder ganz in seiner Farbe zu sehen ist.
+   * Wo sie sich nur kreuzen, bleibt alles an seinem Platz.
+   */
+  function versatz(laeufe, dick) {
+    const n = laeufe.length,
+      null0 = laeufe.map(() => [0, 0]);
+    if (n < 2) return null0;
+    const schluessel = dick.toFixed(3) + JSON.stringify(laeufe.map((l) => l.p));
+    if (versatzMerk.has(schluessel)) return versatzMerk.get(schluessel);
+    const R = laeufe.map((l) => raster(l.p, 0.5)),
+      nah = (dick * 0.9) ** 2,
+      verdeckt = (v) => {
+        let z = 0;
+        for (let i = 0; i < n; i++)
+          for (let j = 0; j < i; j++) {
+            const dx = v[i][0] - v[j][0],
+              dy = v[i][1] - v[j][1];
+            for (const [x, y] of R[i]) if (R[j].some((q) => (x + dx - q[0]) ** 2 + (y + dy - q[1]) ** 2 < nah)) z++;
+          }
+        return z;
+      },
+      reihen = (l) => (l.length < 2 ? [l] : l.flatMap((q, i) => reihen(l.filter((_, j) => j !== i)).map((r) => [q, ...r]))),
+      folge = laeufe.map((_, i) => i),
+      abstand = Math.min(dick * 1.25, 3 / (n - 1));
+    let best = null0,
+      kosten = verdeckt(null0);
+    if (kosten > 6)
+      for (const [x, y] of [
+        [0, 1],
+        [1, 0],
+        [Math.SQRT1_2, Math.SQRT1_2],
+        [Math.SQRT1_2, -Math.SQRT1_2],
+      ])
+        for (const r of n < 5 ? reihen(folge) : [folge]) {
+          const v = r.map((k) => [x, y].map((q) => q * (k - (n - 1) / 2) * abstand)),
+            z = verdeckt(v) + 2;
+          if (z < kosten) [best, kosten] = [v, z];
+        }
+    if (versatzMerk.size > 200) versatzMerk.clear();
+    versatzMerk.set(schluessel, best);
+    return best;
+  }
+  /** Spielspuren als SVG: alle gleich dick, erst die hellen Säume, dann die Farben. */
+  function spuren(laeufe, dick) {
+    const v = versatz(laeufe, dick),
+      linie = (l, i, stroke, breite) =>
+        sv('path', { d: wege(l.p).alles, transform: `translate(${v[i].map(zz).join(' ')})`, stroke, 'stroke-width': breite });
+    return [...laeufe.map((l, i) => linie(l, i, '#FFFFFF', dick * 1.8)), ...laeufe.map((l, i) => linie(l, i, l.farbe, dick))];
   }
   function lauf2zeit(l) {
     // Punkte mit Zeit fuer den rollenden Ball
@@ -902,24 +976,14 @@
   );
   const PX = 1325 / 350.57;
   function zeichneKarte() {
-    const spuren = [],
+    const linien = [],
       g = [];
     for (const n of NRN) {
       const b = D.bahnen[n],
         s = STAMM.bahnen[n],
-        l = b.laeufe.find((q) => q.zeigen);
-      if (Z.an && l) {
-        const w = wege(l.p);
-        spuren.push(
-          sv(
-            'g',
-            { transform: `scale(${PX}) translate(${s.pose[0]} ${s.pose[1]}) rotate(${s.pose[2]})` },
-            sv('path', { d: w.alles, stroke: '#FFFFFF', 'stroke-width': 1.2 }),
-            sv('path', { d: w.fest, stroke: l.farbe, 'stroke-width': 0.6 }),
-            sv('path', { d: w.strich, stroke: l.farbe, 'stroke-width': 0.6, 'stroke-dasharray': '1.5 1.4' }),
-          ),
-        );
-      }
+        l = b.laeufe.filter((q) => q.zeigen);
+      if (Z.an && l.length)
+        linien.push(sv('g', { transform: `scale(${PX}) translate(${s.pose[0]} ${s.pose[1]}) rotate(${s.pose[2]})` }, spuren(l, 0.5)));
       const x = s.feld,
         tun = () => gehe(n),
         S = K.schilder[n],
@@ -992,7 +1056,7 @@
     );
     mitFokus(() =>
       karteUeber.replaceChildren(
-        sv('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, spuren),
+        sv('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, linien),
         nord,
         ...fest,
         ...g,
@@ -1007,22 +1071,12 @@
     // kleine Zeichnung mit allen eingeblendeten Laeufen
     const s = STAMM.bahnen[n],
       v = s.vb,
-      f = v[2] / 77.44,
-      g = [];
-    if (Z.an)
-      D.bahnen[n].laeufe
-        .filter((l) => l.zeigen)
-        .map((l, i) => [l, i])
-        .reverse()
-        .forEach(([l, i]) => {
-          const w = wege(l.p),
-            b = (i ? 0.42 : 0.65) * Math.sqrt(f);
-          g.push(
-            sv('path', { d: w.alles, stroke: '#FFFFFF', 'stroke-width': b * 1.9 }),
-            sv('path', { d: w.fest, stroke: l.farbe, 'stroke-width': b }),
-            sv('path', { d: w.strich, stroke: l.farbe, 'stroke-width': b, 'stroke-dasharray': '1.6 1.5' }),
-          );
-        });
+      g = Z.an
+        ? spuren(
+            D.bahnen[n].laeufe.filter((l) => l.zeigen),
+            0.5 * Math.sqrt(v[2] / 77.44),
+          )
+        : [];
     return sv(
       'svg',
       { viewBox: v.join(' '), class: 'skizze', 'aria-hidden': 'true', style: `aspect-ratio:${v[2]}/${v[3]}` },
@@ -1162,24 +1216,29 @@
       l = lauf(),
       schraeg = el('img', { class: 'schraeg', src: bild['i' + Z.nr], alt: 'Bahn ' + Z.nr + ' schräg von der Seite', draggable: 'false' });
     if (!Z.edit) {
-      const zeile = (k, v, zusatz) => (v || zusatz ? [el('dt', {}, k), el('dd', {}, el('span', {}, v), zusatz || null)] : []);
+      const zeile = (k, v, zusatz) => [el('dt', {}, k), el('dd', {}, el('span', {}, v || (zusatz ? '' : '–')), zusatz || null)],
+        notiz = b.notiz ? el('div', { class: 'notiz' }, el('h3', {}, 'Notizen'), el('p', {}, b.notiz)) : null,
+        schlag = (q) =>
+          el(
+            'section',
+            { class: 'schlag', style: 'border-color:' + q.farbe },
+            el('h3', {}, q.name || 'Ohne Namen'),
+            q.text ? el('p', {}, q.text) : null,
+            el(
+              'dl',
+              {},
+              zeile('Ablegen', q.ablegen, q.abl.length ? ablBild(q) : null),
+              zeile('Richtung', q.richtung),
+              zeile('Bälle', q.baelle),
+              q.mehr.filter((m) => m.k || m.v).map((m) => zeile(m.k || 'Angabe', m.v)),
+            ),
+          ),
+        mehrere = b.laeufe.length > 1;
       tausche(
         angaben,
+        mehrere ? el('div', { class: 'schlaege' }, b.laeufe.map(schlag)) : null,
         schraeg,
-        el(
-          'div',
-          { class: 'lies' },
-          l.text ? el('p', { class: 'gross' }, l.text) : null,
-          el(
-            'dl',
-            {},
-            zeile('Ablegen', l.ablegen, l.abl.length ? ablBild(l) : null),
-            zeile('Richtung', l.richtung),
-            zeile('Bälle', l.baelle),
-            l.mehr.map((q) => zeile(q.k || 'Angabe', q.v)),
-          ),
-          b.notiz ? el('div', { class: 'notiz' }, el('h3', {}, 'Notizen'), el('p', {}, b.notiz)) : null,
-        ),
+        el('div', { class: 'lies' }, mehrere ? null : schlag(l), notiz),
       );
       return;
     }
@@ -1238,21 +1297,24 @@
       el(
         'div',
         { class: 'farben', role: 'group', 'aria-labelledby': 'farblabel' },
-        FARBEN.map(([n, f]) =>
-          el('button', {
+        FARBEN.map(([n, f]) => {
+          const anderer = b.laeufe.length <= FARBEN.length && b.laeufe.find((q) => q !== l && q.farbe.toUpperCase() === f),
+            name = anderer ? n + ', schon vergeben an „' + (anderer.name || 'Ohne Namen') + '“' : n;
+          return el('button', {
             type: 'button',
             'data-f': 'farbe' + f,
             class: 'fk',
-            'aria-label': n,
-            title: n,
+            'aria-label': name,
+            title: name,
+            disabled: !!anderer,
             'aria-pressed': String(l.farbe.toUpperCase() === f),
             style: 'background:' + f,
             onclick: () =>
               aend(() => {
                 l.farbe = f;
               }),
-          }),
-        ),
+          });
+        }),
       ),
     );
     const mehr = el(
@@ -1365,6 +1427,7 @@
               c.id = neueId();
               c.name = (l.name || 'Lauf') + ' 2';
               b.laeufe.splice(i + 1, 0, c);
+              eigeneFarben(b.laeufe);
               Z.art = i + 1;
               Z.punkt = -1;
             }),
@@ -1541,13 +1604,7 @@
       const w = wege(p);
       linie.append(
         sv('path', { d: w.alles, stroke: '#FFFFFF', 'stroke-width': dick * 1.9 }),
-        sv('path', { d: w.fest, stroke: l.farbe, 'stroke-width': dick }),
-        sv('path', {
-          d: w.strich,
-          stroke: l.farbe,
-          'stroke-width': dick,
-          'stroke-dasharray': (dick * 2.2).toFixed(2) + ' ' + (dick * 2.2).toFixed(2),
-        }),
+        sv('path', { d: w.alles, stroke: l.farbe, 'stroke-width': dick }),
       );
       if (Z.edit && !Z.neu) {
         w.teile.forEach((d, i) =>
@@ -1587,7 +1644,7 @@
           d: `M${p[p.length - 1][0]} ${p[p.length - 1][1]}L${zeiger[0]} ${zeiger[1]}`,
           stroke: l.farbe,
           'stroke-width': dick * 0.6,
-          'stroke-dasharray': `${3 * dick} ${2 * dick}`,
+          'stroke-opacity': 0.5,
         }),
       );
     if (Z.edit)
@@ -1712,19 +1769,6 @@
       zeichneBuehne();
       mitFokus(zeichneWerk);
     };
-    const chk = q
-      ? el('input', {
-          type: 'checkbox',
-          id: 'strich',
-          'data-f': 'strich',
-          checked: q[3],
-          disabled: i === k - 1,
-          onchange: () =>
-            aend(() => {
-              q[3] = chk.checked ? 1 : 0;
-            }),
-        })
-      : null;
     tausche(
       werk,
       zoom,
@@ -1759,7 +1803,6 @@
             ),
           )
         : null,
-      q ? el('label', { class: 'haken', for: 'strich' }, chk, el('span', {}, 'Ab hier gestrichelt')) : null,
       q ? knopf('px', 'Punkt löschen', () => loeschePunkt(), { disabled: !innen }) : null,
       knopf('neu', 'Neu zeichnen', () => {
         halt();

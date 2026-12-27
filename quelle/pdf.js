@@ -476,13 +476,17 @@ function pdfKnapp(pdf, s, breite, schrift, gr) {
   if (z.length < 2) return z[0] || '';
   return pdfZeilen(pdf, s, breite - pdf.breite('…', schrift, gr), schrift, gr)[0] + '…';
 }
-function pdfLauf(s, p, farbe, dick) {
-  // Spielspur im Maß der Bahn, mit weißem Saum wie auf der Seite
-  const w = wege(p),
-    linie = { rund: true, ecken: true };
-  s.pfad(pfadBefehle(w.alles), Object.assign({ stroke: '#FFFFFF', breite: dick * 1.9 }, linie));
-  if (w.fest) s.pfad(pfadBefehle(w.fest), Object.assign({ stroke: farbe, breite: dick }, linie));
-  if (w.strich) s.pfad(pfadBefehle(w.strich), Object.assign({ stroke: farbe, breite: dick, strich: [dick * 2, dick * 2] }, linie));
+/** Spielspuren im Maß der Bahn: alle gleich dick, keine verdeckt eine andere, siehe versatz(). */
+function pdfSpuren(s, laeufe, dick) {
+  const v = versatz(laeufe, dick),
+    pfade = laeufe.map((l) => pfadBefehle(wege(l.p).alles)),
+    male = (i, stroke, breite) => {
+      s.o.push(`q 1 0 0 1 ${v[i].map(zf).join(' ')} cm`);
+      s.pfad(pfade[i], { stroke, breite, rund: true, ecken: true });
+      s.o.push('Q');
+    };
+  laeufe.forEach((_, i) => male(i, '#FFFFFF', dick * 1.8));
+  laeufe.forEach((l, i) => male(i, l.farbe, dick));
 }
 function pdfSchild(s, n, x, y, seite) {
   s.kasten(x, y, seite, seite, PF.marine);
@@ -503,10 +507,10 @@ function pdfKarte(s, d, x, y, mass) {
   s.bild('karte', x, y, mass, () => {
     for (const n of NRN) {
       const [px, py, dreh] = STAMM.bahnen[n].pose,
-        l = d.bahnen[n].laeufe.find((q) => q.zeigen);
-      if (!l) continue;
+        l = d.bahnen[n].laeufe.filter((q) => q.zeigen);
+      if (!l.length) continue;
       s.o.push('q', lageBefehl(`translate(${px} ${py}) rotate(${dreh})`));
-      pdfLauf(s, l.p, l.farbe, 0.85);
+      pdfSpuren(s, l, 0.55);
       s.o.push('Q');
     }
     s.o.push('q', lageBefehl(`scale(${1 / PX}) translate(222 1570)`), 'q', lageBefehl('translate(140 66) rotate(21.5)'));
@@ -661,18 +665,18 @@ async function pdfPlan(d, { zeit, entwurf }) {
           x: SP[1][0],
           teile: [
             ...satz(l.text, SP[1][1]),
-            ...l.mehr.filter((q) => q.k || q.v).flatMap((q) => satz((q.k || 'Angabe') + ': ' + q.v, SP[1][1], { farbe: PF.grau })),
+            ...l.mehr.filter((q) => q.k || q.v).flatMap((q) => satz((q.k || 'Angabe') + ': ' + q.v, SP[1][1])),
           ],
         },
-        { x: SP[2][0], teile: satz(l.ablegen, SP[2][1] - (l.abl.length ? 11 : 0)) },
+        { x: SP[2][0], teile: satz(l.ablegen || (l.abl.length ? '' : '–'), SP[2][1] - (l.abl.length ? 11 : 0)) },
         { x: SP[2][0], teile: l.abl.length ? [kreis] : [] },
-        { x: SP[3][0], teile: satz(l.richtung, SP[3][1]) },
-        { x: SP[4][0], teile: satz(l.baelle, SP[4][1]) },
+        { x: SP[3][0], teile: satz(l.richtung || '–', SP[3][1]) },
+        { x: SP[4][0], teile: satz(l.baelle || '–', SP[4][1]) },
       ];
       if (!l.zeigen) {
         // In der großen Zeichnung ausgeblendet: eigene kleine, rechts unter den kurzen Angaben oder unter der Beschreibung
         const m = Math.min(62 / vw, 18 / vh),
-          klein = { h: vh * m + 1.5, male: (x, hier) => s.bild('b' + n, x, hier + 1.2, m, () => pdfLauf(s, l.p, l.farbe, 0.4 / m)) },
+          klein = { h: vh * m + 1.5, male: (x, hier) => s.bild('b' + n, x, hier + 1.2, m, () => pdfSpuren(s, [l], 0.4 / m)) },
           drueber = Math.max(...zellen.slice(2).map((z) => hoehe(z.teile)));
         if (drueber < 40) zellen.push({ x: SP[2][0], teile: [{ h: drueber, male: () => {} }, klein] });
         else zellen[1].teile.push(klein);
@@ -701,11 +705,11 @@ async function pdfPlan(d, { zeit, entwurf }) {
     }
     y += kopfHoch + 1.6;
     s.bild('b' + n, LI, y, mass, () =>
-      b.laeufe
-        .filter((l) => l.zeigen)
-        .map((l, i) => [l, (i ? 0.65 : 0.9) / mass])
-        .reverse()
-        .forEach(([l, dick]) => pdfLauf(s, l.p, l.farbe, dick)),
+      pdfSpuren(
+        s,
+        b.laeufe.filter((l) => l.zeigen),
+        0.8 / mass,
+      ),
     );
     y += bildHoch + 1.5;
     spalten();
@@ -738,7 +742,6 @@ async function pdfPlan(d, { zeit, entwurf }) {
       [, , vw, vh] = st.vb,
       mass = Math.min(KB / vw, 32 / vh),
       wert = { gr: 3, farbe: PF.text },
-      leise = { gr: 2.85, farbe: PF.grau },
       schild = pdf.breite('Bahn ' + n, 'N400', 3.2) + 7.6,
       name = satz(b.name, KB - schild, { schrift: 'N700', gr: 5, farbe: PF.titel }),
       art = satz(b.art, KB, { gr: 3.1, farbe: PF.grau }),
@@ -760,21 +763,21 @@ async function pdfPlan(d, { zeit, entwurf }) {
             ]
           : [],
         werte = [
-          { x: KS[1][0], teile: satz(l.ablegen, KS[1][1] - (l.abl.length ? (st.ring ? 9.4 : 6.6) : 0), wert) },
+          { x: KS[1][0], teile: satz(l.ablegen || (l.abl.length ? '' : '–'), KS[1][1] - (l.abl.length ? (st.ring ? 9.4 : 6.6) : 0), wert) },
           { x: KS[1][0], teile: kreis },
-          { x: KS[2][0], teile: satz(l.richtung, KS[2][1], wert) },
+          { x: KS[2][0], teile: satz(l.richtung || '–', KS[2][1], wert) },
         ],
-        baelle = satz(l.baelle, KS[3][1], wert),
+        baelle = satz(l.baelle || '–', KS[3][1], wert),
         neben = KS[3][0] - KS[1][0] - 1.5, // Beschreibung steht unter Ablegen und Richtung, neben den Bällen
         oben = Math.max(...werte.map((z) => hoehe(z.teile))),
         m = Math.min(neben / vw, 15 / vh),
         unten = [
-          ...satz(l.text, neben, leise),
-          ...l.mehr.filter((p) => p.k || p.v).flatMap((p) => satz((p.k || 'Angabe') + ': ' + p.v, neben, leise)),
+          ...satz(l.text, neben, wert),
+          ...l.mehr.filter((p) => p.k || p.v).flatMap((p) => satz((p.k || 'Angabe') + ': ' + p.v, neben, wert)),
           // in der großen Zeichnung ausgeblendet: eigene kleine
           ...(l.zeigen
             ? []
-            : [{ h: vh * m + 1.5, male: (x, hier) => s.bild('b' + n, x, hier + 1.2, m, () => pdfLauf(s, l.p, l.farbe, 0.4 / m)) }]),
+            : [{ h: vh * m + 1.5, male: (x, hier) => s.bild('b' + n, x, hier + 1.2, m, () => pdfSpuren(s, [l], 0.4 / m)) }]),
         ],
         titel = [
           { h: 2.4, male: (x, hier) => s.kasten(x, hier + 0.9, 11, 1.1, l.farbe) },
@@ -812,11 +815,11 @@ async function pdfPlan(d, { zeit, entwurf }) {
         stapel(art, x, hier + Math.max(6, hoehe(name)) + 0.4);
         hier += kopfHoch;
         s.bild('b' + n, x, hier, mass, () =>
-          b.laeufe
-            .filter((l) => l.zeigen)
-            .map((l, i) => [l, (i ? 0.45 : 0.62) / mass])
-            .reverse()
-            .forEach(([l, dick]) => pdfLauf(s, l.p, l.farbe, dick)),
+          pdfSpuren(
+            s,
+            b.laeufe.filter((l) => l.zeigen),
+            0.55 / mass,
+          ),
         );
         hier += vh * mass + 1;
         for (const [sx, , t] of KS) s.text(t, x + sx, hier + 2.6, { gr: 2.6, farbe: PF.grau });

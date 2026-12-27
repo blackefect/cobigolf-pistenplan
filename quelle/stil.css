@@ -90,10 +90,13 @@ noscript{display:block;max-width:40em;margin:40px auto;padding:0 20px;font-size:
 .angaben{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 40px;align-items:start;padding-top:8px}
 .schraeg{width:100%;height:auto;display:block;align-self:center}
 .lies{display:flex;flex-direction:column;gap:22px;min-width:0;overflow-wrap:anywhere}
-.gross:not(.kn){color:var(--titel);font-size:20px;line-height:1.45;font-weight:700;text-wrap:pretty;white-space:pre-line}
-.lies dl{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:10px 20px;font-size:17px}
-.lies dt{color:var(--grau)}.lies dd{white-space:pre-line}
-.lies dd .ablage{width:52px;height:52px;margin:-13px 0 -13px 6px;vertical-align:middle}
+.schlaege{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:32px 36px}
+.schlag{min-width:0;padding-top:14px;border-top:6px solid;overflow-wrap:anywhere}
+.schlag h3{font-size:21px;line-height:1.3}
+.schlag>p{margin-top:6px;font-size:17px;text-wrap:pretty;white-space:pre-line}
+.schlag dl{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:9px 20px;margin-top:14px;font-size:17px}
+.schlag dt{color:var(--grau)}.schlag dd{white-space:pre-line}
+.schlag dd .ablage{width:52px;height:52px;margin:-13px 0 -13px 6px;vertical-align:middle}
 .notiz{padding:18px 22px;background:var(--flaeche);border-top:5px solid var(--gold);white-space:pre-line;overflow-wrap:anywhere}
 .notiz h3{margin-bottom:2px;font-size:17px}
 .inhalt>.notiz{margin-bottom:44px}
@@ -112,7 +115,7 @@ noscript{display:block;max-width:40em;margin:40px auto;padding:0 20px;font-size:
 .ablage.tippen{flex:none;width:150px;height:150px;background:#FFFFFF;border:1px solid var(--rand);cursor:pointer;touch-action:manipulation}
 .farben{display:flex;flex-wrap:wrap;gap:12px;padding:4px}
 .fk{width:40px;height:40px;border:3px solid #FFFFFF;border-radius:20px;box-shadow:0 0 0 1px var(--rand)}
-.fk[aria-pressed="true"]{box-shadow:0 0 0 4px var(--marine)}
+.fk[aria-pressed="true"]{box-shadow:0 0 0 4px var(--marine)}.fk:disabled{opacity:.22;cursor:not-allowed}
 .fk:focus-visible{outline-offset:6px}
 .haken{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
 .haken input{width:21px;height:21px;margin:0;accent-color:var(--etikett)}

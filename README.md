@@ -44,7 +44,11 @@ Im Browser `http://localhost:8080` öffnen, von anderen Geräten mit der IP-Adre
 
 Benutzer, Einstellungen und alle gespeicherten Änderungen bleiben erhalten.
 
-Wer nicht automatisch die neueste Fassung möchte, setzt `PISTENPLAN_VERSION`, zum Beispiel auf `1.5.0`. Alle veröffentlichten Versionen stehen beim [Image](https://github.com/blackefect/cobigolf-pistenplan/pkgs/container/cobigolf-pistenplan).
+Wer nicht automatisch die neueste Fassung möchte, setzt `PISTENPLAN_VERSION`, zum Beispiel auf `1.6.0`. Alle veröffentlichten Versionen stehen beim [Image](https://github.com/blackefect/cobigolf-pistenplan/pkgs/container/cobigolf-pistenplan).
+
+### Umstieg von Version 1.5 oder älter
+
+Hatten zwei Schläge einer Bahn dieselbe Farbe, bekommt der zweite beim Anzeigen automatisch eine freie. Gestrichelte Stücke erscheinen durchgezogen. Dauerhaft gespeichert wird beides mit dem nächsten Speichern.
 
 ### Umstieg von Version 1.4 oder älter
 
@@ -70,6 +74,8 @@ Der Knopf „PDF“ oben auf der Seite lädt den ganzen Pistenplan als PDF im Fo
 
 Bahnen mit sehr langen Texten bekommen automatisch die volle Breite.
 
+Alle Schläge einer Bahn sind gleich dick gezeichnet und stehen mit allen Angaben gleichwertig untereinander. Laufen zwei ein Stück auf derselben Linie, liegen sie dort nebeneinander, damit keiner den anderen verdeckt. Ein „–“ heißt: Dazu ist nichts eingetragen.
+
 Läufe, die in Übersicht und Karte ausgeblendet sind, stehen mit einer eigenen kleinen Zeichnung in der Tabelle. Das PDF zeigt immer den Stand, der gerade im Browser zu sehen ist. Sind darin noch ungespeicherte Änderungen, steht „Entwurf“ darauf.
 
 Es entsteht im Browser aus Vektoren, bleibt also beim Drucken in jeder Größe scharf. Verzeichnis und Lageplan sind am Bildschirm anklickbar.
@@ -89,6 +95,7 @@ Der Knopf „Admin“ oben rechts öffnet nach der Anmeldung dieses Fenster:
 
 - **Admins** dürfen alles, **Bearbeiter** ändern nur den Pistenplan. Der letzte Admin lässt sich nicht löschen oder sperren.
 - Beim Bearbeiten erscheint oben „Speichern“. Beim nächsten Laden sehen alle die neue Fassung, „Fertig“ beendet das Bearbeiten.
+- Jeder Schlag ist eine durchgezogene Linie in einer eigenen Farbe. Farben, die ein anderer Schlag der Bahn schon hat, sind gesperrt.
 - Speichern zwei Leute gleichzeitig, fragt der Plan, welche Fassung gelten soll.
 - Nach 12 Stunden ohne Zugriff ist eine neue Anmeldung nötig.
 - Änderungen aus der einzelnen HTML-Datei holst du beim Bearbeiten über „Mehr“, „Daten aus anderer Datei übernehmen“, „Speichern“ herein.
@@ -107,7 +114,7 @@ In Portainer stehen sie unter „Environment variables“, sonst in der `.env`. 
 | `PISTENPLAN_PASSWORT` | Passwort für den Benutzer `admin`, mindestens 8 Zeichen | keiner, muss gesetzt sein |
 | `PISTENPLAN_PORT` | Port auf deinem Rechner | `8080` |
 | `PISTENPLAN_PROXY` | `1`, wenn ein Reverse Proxy mit HTTPS davor steht | `0` |
-| `PISTENPLAN_VERSION` | Feste Version statt der neuesten, zum Beispiel `1.5.0` | `latest` |
+| `PISTENPLAN_VERSION` | Feste Version statt der neuesten, zum Beispiel `1.6.0` | `latest` |
 
 In der `.env` lässt du das Passwort in den einfachen Anführungszeichen stehen, dann sind auch Zeichen wie `$` und `#` erlaubt. Nur `'` und `\` gehen nicht. In Portainer trägst du es ohne Anführungszeichen ein.
 
