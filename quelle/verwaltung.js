@@ -81,13 +81,13 @@ function erklaereSperre() {
       el(
         'p',
         {},
-        kurz ? 'Das Passwort in der .env ist zu kurz, es braucht mindestens 8 Zeichen.' : 'In der .env steht noch kein Passwort.',
+        kurz ? 'Das eingestellte Passwort ist zu kurz, es braucht mindestens 8 Zeichen.' : 'Es ist noch kein Passwort eingestellt.',
       ),
       el(
         'ol',
         { class: 'schritte' },
-        el('li', {}, 'Trag in der Datei .env bei PISTENPLAN_PASSWORT ein Passwort zwischen die Anführungszeichen ein.'),
-        el('li', {}, 'Starte im selben Ordner: docker compose up -d'),
+        el('li', {}, 'Trag bei PISTENPLAN_PASSWORT ein Passwort ein: in Portainer unter „Environment variables“, sonst in der Datei .env.'),
+        el('li', {}, 'Starte den Stack neu, auf der Kommandozeile mit: docker compose up -d'),
         el('li', {}, 'Lade diese Seite neu und melde dich als admin an.'),
       ),
     ],

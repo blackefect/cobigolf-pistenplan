@@ -13,6 +13,7 @@ import { Abgelehnt } from './fehler.mjs';
 import { pruefeFusszeile } from './fusszeile.mjs';
 import { Seite } from './seite.mjs';
 import { Sicherung } from './sicherung.mjs';
+import { steigeUm } from './umstieg.mjs';
 
 const NICHT_DA =
   '<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nicht gefunden</title><p style="margin:0;padding:2em;background:#02005B;color:#fff;font:18px sans-serif">Diese Seite gibt es nicht. <a style="color:#E6B943" href="/">Zum Pistenplan</a></p></html>\n';
@@ -43,7 +44,11 @@ async function starte() {
   const benutzer = new Benutzer(db, angaben, sag);
   const anmeldung = new Anmeldung(db, benutzer, e);
   const sicherung = new Sicherung(db, e.daten, sag);
-  ablage.laden(e.daten);
+  const ladePlan = () => {
+    ablage.laden(e.daten);
+    steigeUm({ ablage, angaben, sag });
+  };
+  ladePlan();
   await benutzer.richteEin(e.startpasswort);
   sicherung.taeglich();
 
@@ -144,7 +149,7 @@ async function starte() {
       'admin',
       async (req, res, wer) => {
         sicherung.einspielen(await liesRoh(req, SQLITE, SICHERUNG_MAX));
-        ablage.laden(e.daten);
+        ladePlan();
         sag(`Sicherung eingespielt: ${wer.name}`);
         return gut(req, res, {}, { 'Set-Cookie': anmeldung.abmelden(req) }); // alle melden sich neu an
       },

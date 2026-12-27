@@ -469,6 +469,46 @@ test('Umstieg von Version 1.1: gespeicherte Dateien kommen in die Datenbank', as
   await h2.ende();
 });
 
+test('Umstieg von Version 1.4: Linien aus dem Video verschwinden einmalig, Eigenes bleibt', async () => {
+  const video = (id, p) => ({ ...lauf(id, p), name: 'Im Video', zeigen: false, quelle: 'Im Video gemessen' }),
+    lauf = (id, p) => ({ ...d.bahnen[2].laeufe[0], id, p }),
+    d = await plan(H),
+    echt = JSON.parse(readFileSync(new URL('video-2.json', import.meta.url), 'utf8')); // Linie v2 aus Version 1.4
+  const h = await starte(),
+    k = await als(h),
+    vorher = await plan(h);
+  assert.ok(!JSON.stringify(vorher).includes('Im Video'), 'der Ausgangsstand hat keine mehr');
+  vorher.bahnen[2].laeufe.push(video('v2', echt));
+  vorher.bahnen[3].laeufe.push(video('v3', echt)); // von Hand umgezeichnet
+  vorher.bahnen[4].laeufe = [{ ...video('v2', echt), name: 'Einziger' }];
+  vorher.notiz = 'meine Notiz';
+  assert.equal((await ruf(h, 'PUT', '/api/plan', { basis: vorher.rev, daten: vorher }, k)).code, 200);
+  await ruf(h, 'PUT', '/api/fusszeile', { text: 'Plan des Vereins, „Im Video“ nach dem Videopistenplan 2022.', links: [] }, k);
+  await h.ende();
+  const db = new DatabaseSync(path.join(h.daten, 'pistenplan.sqlite'));
+  db.exec("DELETE FROM angaben WHERE name = 'ohneVideoLinien'"); // so sieht eine Datenbank aus Version 1.4 aus
+  db.close();
+
+  const h2 = await starte({}, h.daten),
+    p = await plan(h2),
+    namen = (n) => p.bahnen[n].laeufe.map((l) => l.id);
+  assert.match(h2.log, /1 Linie\(n\) aus dem Video entfernt/);
+  assert.deepEqual([namen(2).includes('v2'), namen(3).includes('v3'), namen(4)], [false, true, ['v2']]);
+  assert.equal(p.notiz, 'meine Notiz');
+  assert.match((await ruf(h2, 'GET', '/')).text, /"text":"Plan des Vereins\."/);
+  const k2 = await als(h2),
+    f = (await ruf(h2, 'GET', '/api/fassungen', undefined, k2)).j.fassungen;
+  assert.deepEqual([f[0].benutzer, f[0].notiz, f[1].benutzer], ['Pistenplan', 'Linien aus dem Video entfernt', 'admin']);
+  assert.equal((await ruf(h2, 'POST', `/api/fassungen/${f[1].id}`, {}, k2)).code, 200, 'zurückholbar');
+  await h2.ende();
+  const h3 = await starte({}, h.daten);
+  assert.ok(
+    (await plan(h3)).bahnen[2].laeufe.some((l) => l.id === 'v2'),
+    'Zurückgeholtes bleibt beim nächsten Start',
+  );
+  await h3.ende();
+});
+
 test('Umstieg mit beschädigter pistenplan.json nimmt die letzte Sicherung', async () => {
   const d = await plan(H),
     daten = mkdtempSync(path.join(ordner, 'alt-'));

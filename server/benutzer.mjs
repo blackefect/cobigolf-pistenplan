@@ -38,7 +38,7 @@ export class Benutzer {
   }
 
   /**
-   * Das Passwort aus der .env gilt für den Benutzer "admin". Es wird übernommen, wenn es sich seit dem letzten Start
+   * Das Passwort aus PISTENPLAN_PASSWORT gilt für den Benutzer "admin". Es wird übernommen, wenn es sich seit dem letzten Start
    * geändert hat. So lässt sich ein vergessenes Passwort zurücksetzen, und ein im Fenster geändertes bleibt bestehen.
    */
   async richteEin(startpasswort) {
@@ -53,9 +53,9 @@ export class Benutzer {
         this.sitzungenWeg.run(da.id, '');
       } else this.neu.run(HAUPTKONTO, HAUPTKONTO, passwort, 'admin', new Date().toISOString());
       this.angaben.setze('startpasswort', passwort);
-      this.sag(`Benutzer "${HAUPTKONTO}": Passwort aus der .env übernommen (${zeichen} Zeichen).`);
+      this.sag(`Benutzer "${HAUPTKONTO}": Passwort aus PISTENPLAN_PASSWORT übernommen (${zeichen} Zeichen).`);
     } else if (zeichen)
-      this.sag(`ACHTUNG: Das Passwort in der .env hat nur ${zeichen} Zeichen, nötig sind ${MINDESTLAENGE}. Es wird nicht übernommen.`);
+      this.sag(`ACHTUNG: PISTENPLAN_PASSWORT hat nur ${zeichen} Zeichen, nötig sind ${MINDESTLAENGE}. Es wird nicht übernommen.`);
     else this.sag('ACHTUNG: PISTENPLAN_PASSWORT ist leer.');
 
     if (!this.admins.get(0).zahl) this.sperre = zeichen ? 'kurz' : 'fehlt';

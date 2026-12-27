@@ -914,9 +914,9 @@
           sv(
             'g',
             { transform: `scale(${PX}) translate(${s.pose[0]} ${s.pose[1]}) rotate(${s.pose[2]})` },
-            sv('path', { d: w.alles, stroke: '#FFFFFF', 'stroke-width': 1.7 }),
-            sv('path', { d: w.fest, stroke: l.farbe, 'stroke-width': 0.85 }),
-            sv('path', { d: w.strich, stroke: l.farbe, 'stroke-width': 0.85, 'stroke-dasharray': '1.8 1.6' }),
+            sv('path', { d: w.alles, stroke: '#FFFFFF', 'stroke-width': 1.2 }),
+            sv('path', { d: w.fest, stroke: l.farbe, 'stroke-width': 0.6 }),
+            sv('path', { d: w.strich, stroke: l.farbe, 'stroke-width': 0.6, 'stroke-dasharray': '1.5 1.4' }),
           ),
         );
       }
@@ -1016,11 +1016,11 @@
         .reverse()
         .forEach(([l, i]) => {
           const w = wege(l.p),
-            b = (i ? 0.55 : 0.95) * Math.sqrt(f);
+            b = (i ? 0.42 : 0.65) * Math.sqrt(f);
           g.push(
             sv('path', { d: w.alles, stroke: '#FFFFFF', 'stroke-width': b * 1.9 }),
             sv('path', { d: w.fest, stroke: l.farbe, 'stroke-width': b }),
-            sv('path', { d: w.strich, stroke: l.farbe, 'stroke-width': b, 'stroke-dasharray': '1.8 1.7' }),
+            sv('path', { d: w.strich, stroke: l.farbe, 'stroke-width': b, 'stroke-dasharray': '1.6 1.5' }),
           );
         });
     return sv(
@@ -1522,7 +1522,7 @@
     buehne.classList.toggle('greif', Z.edit || Z.zoom > 1);
     buehne.classList.toggle('stift', !!Z.neu);
     const px = 1 / sicht.ppm,
-      dick = Math.min(0.85, Math.max(Z.edit ? 0.1 : 0.42, 5 * px)),
+      dick = Math.min(0.6, Math.max(Z.edit ? 0.08 : 0.28, 3.5 * px)),
       g = [],
       linie = sv('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' });
     const an = Z.an || Z.edit;
@@ -1531,8 +1531,8 @@
         if (i !== Z.art && q.zeigen && l.zeigen) {
           const w = wege(q.p);
           linie.append(
-            sv('path', { d: w.alles, stroke: '#FFFFFF', 'stroke-width': dick * 0.9 }),
-            sv('path', { d: w.alles, stroke: q.farbe, 'stroke-width': dick * 0.42 }),
+            sv('path', { d: w.alles, stroke: '#FFFFFF', 'stroke-width': dick * 1.1 }),
+            sv('path', { d: w.alles, stroke: q.farbe, 'stroke-width': dick * 0.5 }),
           );
         }
       });

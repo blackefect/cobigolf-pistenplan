@@ -1,15 +1,19 @@
-# Alle Einstellungen stehen in der Datei .env, hier muss nichts geändert werden.
+# Pistenplan Cobigolf Essen-Vogelheim
+#
+# Diese Datei genügt, alles andere steckt im fertigen Image von GitHub. Sie läuft in Portainer, Dockge,
+# Synology und Co. (dort als Stack einfügen) oder auf der Kommandozeile mit: docker compose up -d
+#
+# Nötig ist nur PISTENPLAN_PASSWORT: in Portainer unter "Environment variables", sonst in der Datei .env.
 name: pistenplan
 
 services:
   pistenplan:
-    build: .
-    image: cobigolf-pistenplan
-    pull_policy: build # bei jedem "up" den aktuellen Stand bauen
+    image: ghcr.io/blackefect/cobigolf-pistenplan:${PISTENPLAN_VERSION:-latest}
+    pull_policy: always # bei jedem "up" nach einer neueren Fassung sehen
     ports:
       - "${PISTENPLAN_PORT:-8080}:8080"
     environment:
-      PISTENPLAN_PASSWORT: "${PISTENPLAN_PASSWORT:?In der Datei .env fehlt das Passwort. Vorlage ist .env.beispiel}"
+      PISTENPLAN_PASSWORT: "${PISTENPLAN_PASSWORT:?Bitte PISTENPLAN_PASSWORT setzen, mindestens 8 Zeichen}"
       PISTENPLAN_PROXY: "${PISTENPLAN_PROXY:-0}"
     volumes:
       - daten:/daten
@@ -22,3 +26,4 @@ services:
 
 volumes:
   daten:
+    name: pistenplan_daten # fester Name, damit die Daten unabhängig vom Namen des Stacks erhalten bleiben

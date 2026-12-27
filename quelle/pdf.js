@@ -427,6 +427,7 @@ const PF = {
   sonne: '#FFBC00',
   etikett: '#0A3A6B',
   titel: '#001738',
+  text: '#101319',
   grau: '#5A6272',
   linie: '#D5D9E2',
 };
@@ -488,10 +489,10 @@ function pdfSchild(s, n, x, y, seite) {
   s.text(String(n), x + seite / 2, y + seite * 0.755, { schrift: 'N700', gr: seite * 0.71, farbe: PF.sonne, anker: 0.5 });
 }
 /** Blaues Etikett wie auf der Seite, liefert seine Breite. */
-function pdfEtikett(s, t, x, y) {
-  const b = s.pdf.breite(t, 'N400', 3.5) + 4.4;
-  s.kasten(x, y, b, 5.6, PF.etikett);
-  s.text(t, x + 2.2, y + 4.05, { gr: 3.5, farbe: '#FFFFFF' });
+function pdfEtikett(s, t, x, y, gr = 3.5) {
+  const b = s.pdf.breite(t, 'N400', gr) + 4.4;
+  s.kasten(x, y, b, gr * 1.6, PF.etikett);
+  s.text(t, x + 2.2, y + gr * 1.157, { gr, farbe: '#FFFFFF' });
   return b;
 }
 function pdfKarte(s, d, x, y, mass) {
@@ -543,9 +544,9 @@ async function pdfPlan(d, { zeit, entwurf }) {
   const pdf = new PdfDatei(),
     LI = 14,
     RE = 196,
-    OBEN = 14,
+    OBEN = 12,
     GR = 3.25, // Schriftgröße in mm, rund 9 pt
-    UNTEN = 281,
+    UNTEN = 283.5,
     titel = d.titel.trim() || 'Pistenplan',
     datum = zeit.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),
     stempel = (entwurf ? 'Entwurf vom ' : 'Stand: ') + datum;
@@ -602,7 +603,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
     y += 9;
   }
 
-  /* Bahnen */
+  /* Bahn in voller Breite: nur wenn der Text für eine Karte zu lang ist. Bricht notfalls über mehrere Seiten um. */
   const SP = [
       [14, 25, 'Lauf'],
       [41, 57, 'Beschreibung'],
@@ -612,7 +613,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
     ],
     BREIT = RE - LI,
     KREIS = 0.115; // Abschlagkreis: 100 Einheiten wie in ablBild
-  for (const n of NRN) {
+  const breiteBahn = (n) => {
     const b = d.bahnen[n],
       st = STAMM.bahnen[n],
       [, , vw, vh] = st.vb,
@@ -671,7 +672,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
       if (!l.zeigen) {
         // In der großen Zeichnung ausgeblendet: eigene kleine, rechts unter den kurzen Angaben oder unter der Beschreibung
         const m = Math.min(62 / vw, 18 / vh),
-          klein = { h: vh * m + 1.5, male: (x, hier) => s.bild('b' + n, x, hier + 1.2, m, () => pdfLauf(s, l.p, l.farbe, 0.5 / m)) },
+          klein = { h: vh * m + 1.5, male: (x, hier) => s.bild('b' + n, x, hier + 1.2, m, () => pdfLauf(s, l.p, l.farbe, 0.4 / m)) },
           drueber = Math.max(...zellen.slice(2).map((z) => hoehe(z.teile)));
         if (drueber < 40) zellen.push({ x: SP[2][0], teile: [{ h: drueber, male: () => {} }, klein] });
         else zellen[1].teile.push(klein);
@@ -679,14 +680,9 @@ async function pdfPlan(d, { zeit, entwurf }) {
       return zellen;
     });
     const notiz = b.notiz.trim() ? satz('Notizen: ' + b.notiz.trim(), BREIT, { gr: 3.6 }) : [];
-    const quellen = new Map();
-    for (const l of b.laeufe)
-      if (l.quelle.trim()) quellen.set(l.quelle.trim(), [...(quellen.get(l.quelle.trim()) || []), l.name || 'Ohne Namen']);
-    const herkunft = satz([...quellen].map(([q, namen]) => namen.join(', ') + ': ' + q).join(' '), BREIT, { gr: 2.4, farbe: PF.grau });
-
     const zeileHoch = (z) => Math.max(...z.map((q) => hoehe(q.teile))) + 2.4,
       vorweg = 3.4 + kopfHoch + 1.6 + bildHoch + 1.5 + 4.4,
-      ganz = vorweg + laeufe.reduce((h, z) => h + zeileHoch(z), 0) + hoehe(notiz) + hoehe(herkunft);
+      ganz = vorweg + laeufe.reduce((h, z) => h + zeileHoch(z), 0) + hoehe(notiz);
     if (y > OBEN && y + (ganz <= UNTEN - OBEN ? ganz : vorweg + Math.min(zeileHoch(laeufe[0]), 40)) > UNTEN) neueSeite();
 
     pdf.ziele['b' + n] = { name: n + ' ' + b.name, seite: pdf.seiten.length - 1, y: Math.max(0, y - 4) };
@@ -707,7 +703,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
     s.bild('b' + n, LI, y, mass, () =>
       b.laeufe
         .filter((l) => l.zeigen)
-        .map((l, i) => [l, (i ? 0.9 : 1.25) / mass])
+        .map((l, i) => [l, (i ? 0.65 : 0.9) / mass])
         .reverse()
         .forEach(([l, dick]) => pdfLauf(s, l.p, l.farbe, dick)),
     );
@@ -724,14 +720,202 @@ async function pdfPlan(d, { zeit, entwurf }) {
       y += 1.6;
     }
     if (notiz.length) reihe([{ x: LI, teile: notiz }], wieder);
-    if (herkunft.length) reihe([{ x: LI, teile: herkunft }], wieder);
     y += 6;
+  };
+
+  /* Bahn als Karte im Raster */
+  const KB = 87.5, // Breite einer Karte
+    KA = RE - LI - 2 * KB, // Abstand dazwischen
+    KS = [
+      [0, 17, 'Lauf'],
+      [18.5, 22, 'Ablegen'],
+      [41.5, 20.5, 'Richtung'],
+      [63.5, 24, 'Bälle'],
+    ];
+  const karte = (n) => {
+    const b = d.bahnen[n],
+      st = STAMM.bahnen[n],
+      [, , vw, vh] = st.vb,
+      mass = Math.min(KB / vw, 32 / vh),
+      wert = { gr: 3, farbe: PF.text },
+      leise = { gr: 2.85, farbe: PF.grau },
+      schild = pdf.breite('Bahn ' + n, 'N400', 3.2) + 7.6,
+      name = satz(b.name, KB - schild, { schrift: 'N700', gr: 5, farbe: PF.titel }),
+      art = satz(b.art, KB, { gr: 3.1, farbe: PF.grau }),
+      kopfHoch = Math.max(6, hoehe(name)) + hoehe(art) + 1.6,
+      kk = 0.095; // Abschlagkreis
+    const laeufe = b.laeufe.map((l) => {
+      const kreisHoch = (st.ring ? 80 : 56) * kk,
+        kreis = l.abl.length
+          ? [
+              {
+                h: kreisHoch,
+                male: (x, hier) => {
+                  const [mx, my] = [x + KS[1][1] - (st.ring ? 3.8 : 3.2), hier + kreisHoch / 2];
+                  s.kreis(mx, my, 24 * kk, { stroke: PF.titel, breite: 4 * kk });
+                  if (st.ring) s.kreis(mx, my, 34 * kk, { stroke: PF.titel, breite: 4 * kk });
+                  for (const p of l.abl) s.kreis(mx + p[0] * 24 * kk, my - p[1] * 24 * kk, 7.5 * kk, { fill: PF.titel });
+                },
+              },
+            ]
+          : [],
+        werte = [
+          { x: KS[1][0], teile: satz(l.ablegen, KS[1][1] - (l.abl.length ? (st.ring ? 9.4 : 6.6) : 0), wert) },
+          { x: KS[1][0], teile: kreis },
+          { x: KS[2][0], teile: satz(l.richtung, KS[2][1], wert) },
+        ],
+        baelle = satz(l.baelle, KS[3][1], wert),
+        neben = KS[3][0] - KS[1][0] - 1.5, // Beschreibung steht unter Ablegen und Richtung, neben den Bällen
+        oben = Math.max(...werte.map((z) => hoehe(z.teile))),
+        m = Math.min(neben / vw, 15 / vh),
+        unten = [
+          ...satz(l.text, neben, leise),
+          ...l.mehr.filter((p) => p.k || p.v).flatMap((p) => satz((p.k || 'Angabe') + ': ' + p.v, neben, leise)),
+          // in der großen Zeichnung ausgeblendet: eigene kleine
+          ...(l.zeigen
+            ? []
+            : [{ h: vh * m + 1.5, male: (x, hier) => s.bild('b' + n, x, hier + 1.2, m, () => pdfLauf(s, l.p, l.farbe, 0.4 / m)) }]),
+        ],
+        titel = [
+          { h: 2.4, male: (x, hier) => s.kasten(x, hier + 0.9, 11, 1.1, l.farbe) },
+          ...satz(l.name || 'Ohne Namen', KS[0][1], { schrift: 'N700', gr: 3 }),
+        ],
+        luft = oben && unten.length ? 0.6 : 0;
+      return {
+        h: Math.max(hoehe(titel), hoehe(baelle), oben + luft + hoehe(unten)) + 2,
+        zellen: [
+          { x: 0, teile: titel },
+          ...werte,
+          { x: KS[3][0], teile: baelle },
+          { x: KS[1][0], teile: [{ h: oben + luft, male: () => {} }, ...unten] },
+        ],
+      };
+    });
+    const notiz = b.notiz.trim() ? satz('Notizen: ' + b.notiz.trim(), KB, { gr: 3 }) : [],
+      lauter = laeufe.reduce((h, l) => h + l.h, 0);
+    const stapel = (teile, x, hier) => {
+      for (const t of teile) {
+        t.male(x, hier);
+        hier += t.h;
+      }
+    };
+    return {
+      n,
+      h: 3.2 + kopfHoch + vh * mass + 1 + 3.8 + lauter + (notiz.length ? hoehe(notiz) + 1 : 0),
+      male: (x, y0) => {
+        let hier = y0;
+        pdf.ziele['b' + n] = { name: n + ' ' + b.name, seite: pdf.seiten.length - 1, y: Math.max(0, y0 - 4) };
+        s.kasten(x, hier, KB, 0.8, PF.gold);
+        hier += 3.2;
+        pdfEtikett(s, 'Bahn ' + n, x, hier + 0.5, 3.2);
+        stapel(name, x + schild, hier);
+        stapel(art, x, hier + Math.max(6, hoehe(name)) + 0.4);
+        hier += kopfHoch;
+        s.bild('b' + n, x, hier, mass, () =>
+          b.laeufe
+            .filter((l) => l.zeigen)
+            .map((l, i) => [l, (i ? 0.45 : 0.62) / mass])
+            .reverse()
+            .forEach(([l, dick]) => pdfLauf(s, l.p, l.farbe, dick)),
+        );
+        hier += vh * mass + 1;
+        for (const [sx, , t] of KS) s.text(t, x + sx, hier + 2.6, { gr: 2.6, farbe: PF.grau });
+        hier += 3.8;
+        for (const l of laeufe) {
+          s.strich(x, hier, x + KB, hier, PF.linie, 0.2);
+          for (const z of l.zellen) stapel(z.teile, x + z.x, hier + 0.7);
+          hier += l.h;
+        }
+        stapel(notiz, x, hier + 1);
+      },
+    };
+  };
+
+  /* Alle Bahnen in zwei Spalten, so viele Karten, wie auf die Seite passen. */
+  const LUFT = 4,
+    summe = (h) => h.reduce((a, b) => a + b, 0),
+    spalte = (karten, i) => karten.filter((_, j) => j % 2 === i),
+    passt = (karten) => [0, 1].every((i) => summe(spalte(karten, i).map((k) => k.h + LUFT)) - LUFT <= UNTEN - y);
+  const setzeKarten = (karten, voll) => {
+    if (!karten.length) return;
+    const frei = UNTEN - y,
+      oben = y,
+      plaetze = [];
+    /** Setzt untereinander, auf vollen Seiten verteilt sich der Rest der Höhe dazwischen. */
+    const setze = (gruppen, hoehen) => {
+      const luft = gruppen.length > 1 ? Math.min(voll ? 12 : LUFT + 2, (frei - summe(hoehen)) / (gruppen.length - 1)) : 0;
+      let hier = oben;
+      gruppen.forEach((g, i) => {
+        for (const [k, sp] of g) plaetze.push([k, LI + sp * (KB + KA), hier]);
+        hier += hoehen[i] + luft;
+      });
+      y = Math.max(y, hier - luft);
+    };
+    const links = spalte(karten, 0),
+      rechts = spalte(karten, 1),
+      reihen = links.map((k, i) =>
+        rechts[i]
+          ? [
+              [k, 0],
+              [rechts[i], 1],
+            ]
+          : [[k, 0]],
+      ),
+      hoch = reihen.map((r) => Math.max(...r.map(([k]) => k.h)));
+    // Reihen auf gleicher Höhe sehen ruhiger aus. Reicht der Platz dafür nicht, stapelt jede Spalte für sich.
+    if (summe(hoch) + LUFT * (hoch.length - 1) <= frei) setze(reihen, hoch);
+    else
+      [links, rechts].forEach((l, i) =>
+        setze(
+          l.map((k) => [[k, i]]),
+          l.map((k) => k.h),
+        ),
+      );
+    // in der Folge der Nummern zeichnen, damit Lesezeichen und Textfolge stimmen
+    for (const [k, x, hier] of plaetze.sort((p, q) => p[0].n - q[0].n)) k.male(x, hier);
+  };
+  let warten = [];
+  for (const n of NRN) {
+    const k = karte(n);
+    if (k.h > 200) {
+      setzeKarten(warten, false);
+      if (warten.length) y += 7;
+      warten = [];
+      breiteBahn(n);
+    } else if (passt([...warten, k])) warten.push(k);
+    else {
+      setzeKarten(warten, true);
+      neueSeite();
+      warten = [k];
+    }
   }
+  setzeKarten(warten, !passt([...warten, { h: 20 }, { h: 20 }]));
+  y += 7;
+
+  /* Woher die Linien stammen, zusammengefasst statt bei jeder Bahn */
+  const herkunft = new Map();
+  for (const n of NRN)
+    for (const l of d.bahnen[n].laeufe) {
+      const t = l.quelle.trim();
+      if (!t) continue;
+      if (!herkunft.has(t)) herkunft.set(t, new Map());
+      herkunft.get(t).set(n, [...(herkunft.get(t).get(n) || []), l.name || 'Ohne Namen']);
+    }
+  const quellen = [...herkunft].sort((p, q) => q[1].size - p[1].size),
+    quellText = quellen.map(([t, wo], i) =>
+      i || quellen.length === 1
+        ? quellen.length === 1
+          ? t
+          : [...wo].map(([n, w]) => `Bahn ${n} (${w.join(', ')})`).join(', ') + ': ' + t
+        : 'Alle übrigen Läufe: ' + t,
+    );
+  if (quellText.length > 1) quellText.push(quellText.shift()); // die große Mehrheit zuletzt
 
   /* Hinweise am Ende */
   const links = (FUSS.links || []).filter((l) => /^(https?:|mailto:)/i.test(l.adresse) && URL.canParse(l.adresse));
   const klein = { gr: 3, farbe: PF.grau },
     ende = [
+      ...quellText.flatMap((t) => satz(t, RE - LI, klein)),
       ...(FUSS.text ? satz(FUSS.text, RE - LI, klein) : []),
       ...links.map((l) => ({
         h: 3.9,
@@ -743,10 +927,18 @@ async function pdfPlan(d, { zeit, entwurf }) {
       })),
       ...satz(STAMM.kartenquelle, RE - LI, klein),
     ];
-  if (y + 3 + Math.min(hoehe(ende), 30) > UNTEN) neueSeite();
-  s.kasten(LI, y, RE - LI, 0.8, PF.gold);
-  y += 3;
-  reihe([{ x: LI, teile: ende }], () => {});
+  // Passen sie nicht mehr unter die letzten Bahnen, stehen sie auf Seite 1 unter dem Lageplan. Nur sehr lange brauchen eigene Seiten.
+  const endeHoch = hoehe(ende) + 3,
+    nachVorn = y + endeHoch > UNTEN && endeHoch < 62;
+  const setzeEnde = () => {
+    s.kasten(LI, y, RE - LI, 0.8, PF.gold);
+    y += 3;
+    reihe([{ x: LI, teile: ende }], () => {});
+  };
+  if (!nachVorn) {
+    if (y + Math.min(endeHoch, 33) > UNTEN) neueSeite();
+    setzeEnde();
+  }
 
   /* Deckblatt */
   s = deckblatt;
@@ -758,7 +950,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
   unter.forEach((t, i) => s.text(t, LI, 10.5 + gross.length * 11 + i * 5.6, { gr: 4.4, farbe: '#FFFFFF' }));
   s.text(stempel, RE, band - 6.1, { gr: 3.7, farbe: '#FFFFFF', anker: 1 });
   const [, , kw, kh] = pdf.bild('karte').rahmen,
-    kartenHoch = Math.min(UNTEN + 2 - band - 6, (140 / kw) * kh),
+    kartenHoch = Math.min(283 - band - 6 - (nachVorn ? endeHoch + 7 : 0), (140 / kw) * kh),
     mass = kartenHoch / kh;
   pdfKarte(s, d, LI, band + 6, mass);
   const lx = LI + kw * mass + 7,
@@ -770,6 +962,11 @@ async function pdfPlan(d, { zeit, entwurf }) {
     t.forEach((q, i) => s.text(q, lx + 9.5, oben + 3 + i * 3.8, { schrift: 'N700', gr: 3.4 }));
     s.text('Seite ' + (pdf.ziele['b' + n].seite + 1), lx + 9.5, oben + 3 + t.length * 3.8, { gr: 2.9, farbe: PF.grau });
     s.links.push({ feld: [lx, oben, RE - lx, schritt - 1.5], ziel: 'b' + n });
+  }
+
+  if (nachVorn) {
+    y = band + 6 + kartenHoch + 6;
+    setzeEnde();
   }
 
   /* Fußzeilen */

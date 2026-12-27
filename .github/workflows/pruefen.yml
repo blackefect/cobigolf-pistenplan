@@ -1,4 +1,4 @@
-name: Prüfen
+name: Prüfen und veröffentlichen
 
 on:
   push:
@@ -13,6 +13,8 @@ jobs:
   pruefen:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.bauen.yml # hier das Image aus dem Quelltext bauen
     steps:
       - uses: actions/checkout@v5
 
@@ -22,7 +24,7 @@ jobs:
       - name: Ohne Passwort startet nichts
         run: |
           if docker compose up -d 2> fehler.txt; then exit 1; fi
-          grep 'fehlt das Passwort' fehler.txt
+          grep 'Bitte PISTENPLAN_PASSWORT setzen' fehler.txt
 
       - name: Container bauen und starten
         run: |
@@ -80,3 +82,58 @@ jobs:
       - name: Meldungen des Containers
         if: always()
         run: docker compose logs --no-log-prefix || true
+
+  # Erst wenn alles geprüft ist, kommt das Image nach ghcr.io.
+  veroeffentlichen:
+    needs: pruefen
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: veroeffentlichen
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Bei ghcr.io anmelden
+        run: echo '${{ secrets.GITHUB_TOKEN }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+
+      - name: Image für PC, Server, NAS und Raspberry Pi bauen und hochladen
+        run: |
+          set -eu
+          version=$(jq -r .version package.json)
+          marken="--tag $IMAGE:latest"
+          # Eine einmal veröffentlichte Versionsnummer bleibt, wie sie ist.
+          if ! docker manifest inspect "$IMAGE:$version" > /dev/null 2>&1; then marken="$marken --tag $IMAGE:$version"; fi
+          docker run --privileged --rm tonistiigi/binfmt --install arm64
+          docker buildx create --use
+          docker buildx build --pull --provenance=false --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.version=$version" --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            $marken --push .
+          docker buildx imagetools inspect "$IMAGE:latest"
+
+  # Wie in Portainer: nur die Compose-Datei und ein Passwort, ohne Anmeldung bei ghcr.io.
+  abrufen:
+    needs: veroeffentlichen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Nur die Compose-Datei holen
+        run: curl -sfL -o docker-compose.yml "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/docker-compose.yml"
+
+      - name: Fertiges Image ohne Anmeldung starten
+        env:
+          PISTENPLAN_PASSWORT: Nur-zum-Testen-1
+          PISTENPLAN_PORT: '8099'
+        run: |
+          set -eu
+          ls -A
+          docker compose up -d --wait --wait-timeout 90
+          docker compose logs --no-log-prefix
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Pistenplan: 1' -H 'Content-Type: application/json' \
+            -d '{"name":"admin","passwort":"Nur-zum-Testen-1"}' http://127.0.0.1:8099/api/anmelden)" = 200

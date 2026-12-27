@@ -1,0 +1,7 @@
+# Nur für alle, die das Image selbst bauen möchten, zum Beispiel nach eigenen Änderungen:
+#   docker compose -f docker-compose.yml -f docker-compose.bauen.yml up -d
+services:
+  pistenplan:
+    build: .
+    image: cobigolf-pistenplan
+    pull_policy: build

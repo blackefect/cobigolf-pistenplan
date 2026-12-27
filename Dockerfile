@@ -1,5 +1,9 @@
 FROM node:24-alpine
 
+LABEL org.opencontainers.image.source="https://github.com/blackefect/cobigolf-pistenplan" \
+      org.opencontainers.image.title="Pistenplan Cobigolf Essen-Vogelheim" \
+      org.opencontainers.image.description="Interaktiver Pistenplan mit Verwaltung, Benutzern und PDF"
+
 ENV NODE_ENV=production PORT=8080 PISTENPLAN_DATEN=/daten
 WORKDIR /app
 COPY server ./server

@@ -1,4 +1,4 @@
-// Liest die Einstellungen aus der Umgebung. Die Werte kommen aus der Datei .env.
+// Liest die Einstellungen aus der Umgebung. Die Werte kommen aus der Datei .env oder aus Portainer.
 import path from 'node:path';
 
 export function liesEinstellungen(umgebung = process.env) {
