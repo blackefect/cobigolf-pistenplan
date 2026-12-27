@@ -1,0 +1,13 @@
+flowchart TB
+  a["bediene(req, res)"] --> b{"Pfad beginnt<br/>mit /api/ ?"}
+  b -- nein --> le["lesen(): Seite, Teile,<br/>/gesund, /vorlage.html<br/>sonst 404 oder 405"]
+  b -- ja --> r{"Muster und Methode<br/>in wege gefunden?"}
+  r -- nein --> e404["404 oder 405"]
+  r -- ja --> v["verlange(): Sitzung und Rolle,<br/>außer bei Rolle alle"]
+  v -- "passt nicht" --> e401["401 ohne Sitzung<br/>403 ohne Recht"]
+  v -- gut --> k{"schreibend und Kopf<br/>X-Pistenplan: 1 ?"}
+  k -- fehlt --> e415["415"]
+  k -- "gut oder lesend" --> f["Funktion des Endpunkts"]
+  f -- gut --> ok["200 mit JSON"]
+  f -- "Abgelehnt" --> m["melde(): 4xx mit<br/>lesbarem Text"]
+  f -- "anderer Fehler" --> m5["melde(): 500 und<br/>Zeile im Protokoll"]

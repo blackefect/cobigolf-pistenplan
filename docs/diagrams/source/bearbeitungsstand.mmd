@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> gleich: Seite geladen
+  gleich --> offen: Änderung oder<br/>Entwurf gefunden
+  offen --> gleich: Entwurf verworfen
+  offen --> datei: gespeichert
+  offen --> download: als Datei geladen
+  datei --> offen: weitere Änderung
+  download --> offen: weitere Änderung

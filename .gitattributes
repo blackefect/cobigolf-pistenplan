@@ -3,3 +3,8 @@
 *.webp binary
 Pistenplan.html -diff linguist-generated
 quelle/bilder/*.svg -diff
+*.pdf binary
+*.jpg binary
+docs/diagrams/rendered/*.svg -diff linguist-generated
+docs/api/FUNKTIONSVERZEICHNIS.md linguist-generated
+package-lock.json -diff

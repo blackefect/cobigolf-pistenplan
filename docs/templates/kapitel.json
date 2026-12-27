@@ -1,0 +1,232 @@
+{
+  "hinweis": "Kapitel des PDF-Handbuchs. Die Kapitel 1 bis 4 erzeugt scripts/doku/pdf.mjs. Ein Eintrag in inhalt ist eine ganze Datei oder Datei#abschnitt. Jeder Abschnitt (##) muss genau einmal vorkommen.",
+  "ab": 5,
+  "versionshistorie": "docs/27_DOCUMENTATION_BUILD.md#versionshistorie-der-dokumentation",
+  "kapitel": [
+    { "titel": "Management Summary", "inhalt": ["docs/01_PROJECT_OVERVIEW.md#management-summary"] },
+    {
+      "titel": "Projektübersicht",
+      "inhalt": [
+        "docs/01_PROJECT_OVERVIEW.md#was-das-projekt-ist",
+        "docs/01_PROJECT_OVERVIEW.md#zielgruppe-und-rollen",
+        "docs/01_PROJECT_OVERVIEW.md#anwendungsfälle",
+        "docs/01_PROJECT_OVERVIEW.md#entwicklungsstand",
+        "docs/01_PROJECT_OVERVIEW.md#grenzen-des-projekts"
+      ]
+    },
+    { "titel": "Projektziele", "inhalt": ["docs/01_PROJECT_OVERVIEW.md#projektziele"] },
+    { "titel": "Funktionsumfang", "inhalt": ["docs/02_FEATURES.md"] },
+    { "titel": "Technologie-Stack", "inhalt": ["docs/03_TECH_STACK.md"] },
+    { "titel": "Systemarchitektur", "inhalt": ["docs/04_ARCHITECTURE.md"] },
+    { "titel": "Infrastruktur", "inhalt": ["docs/12_DEPLOYMENT.md#infrastruktur"] },
+    { "titel": "Projekt- und Verzeichnisstruktur", "inhalt": ["docs/05_PROJECT_STRUCTURE.md"] },
+    {
+      "titel": "Detaillierte Code-Dokumentation",
+      "inhalt": [
+        "docs/06_CODE_DOCUMENTATION.md#lesehilfe",
+        "docs/06_CODE_DOCUMENTATION.md#serverstartmjs",
+        "docs/06_CODE_DOCUMENTATION.md#servereinstellungenmjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverdatenbankmjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverablagemjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverplanmjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverbenutzermjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverpasswortmjs",
+        "docs/06_CODE_DOCUMENTATION.md#serveranmeldungmjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverfusszeilemjs",
+        "docs/06_CODE_DOCUMENTATION.md#serversicherungmjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverumstiegmjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverseitemjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverantwortenmjs",
+        "docs/06_CODE_DOCUMENTATION.md#serverfehlermjs",
+        "docs/06_CODE_DOCUMENTATION.md#quelleprogrammjs-daten",
+        "docs/06_CODE_DOCUMENTATION.md#quelleprogrammjs-linien",
+        "docs/06_CODE_DOCUMENTATION.md#quelleprogrammjs-zustand-und-entwurf",
+        "docs/06_CODE_DOCUMENTATION.md#quelleprogrammjs-dateien",
+        "docs/06_CODE_DOCUMENTATION.md#quelleprogrammjs-bausteine",
+        "docs/06_CODE_DOCUMENTATION.md#quelleprogrammjs-ansichten",
+        "docs/06_CODE_DOCUMENTATION.md#quelleprogrammjs-zeichenfläche",
+        "docs/06_CODE_DOCUMENTATION.md#quelleprogrammjs-ball-und-steuerung",
+        "docs/06_CODE_DOCUMENTATION.md#quelleverwaltungjs",
+        "docs/06_CODE_DOCUMENTATION.md#quellepdfjs",
+        "docs/06_CODE_DOCUMENTATION.md#quellebauenmjs",
+        "docs/06_CODE_DOCUMENTATION.md#quelleschriftmjs",
+        "docs/06_CODE_DOCUMENTATION.md#versteckte-abhängigkeiten"
+      ]
+    },
+    {
+      "titel": "Geschäftslogik",
+      "inhalt": [
+        "docs/07_BUSINESS_LOGIC.md#fachliche-regeln",
+        "docs/07_BUSINESS_LOGIC.md#rechenregeln",
+        "docs/07_BUSINESS_LOGIC.md#was-zusammenhängt"
+      ]
+    },
+    {
+      "titel": "Programmabläufe",
+      "inhalt": [
+        "docs/07_BUSINESS_LOGIC.md#ablauf-benutzer-durch-die-anwendung",
+        "docs/07_BUSINESS_LOGIC.md#ablauf-anmelden",
+        "docs/07_BUSINESS_LOGIC.md#ablauf-bearbeiten-und-speichern",
+        "docs/07_BUSINESS_LOGIC.md#ablauf-frühere-fassung-zurückholen",
+        "docs/07_BUSINESS_LOGIC.md#ablauf-pdf-erzeugen",
+        "docs/07_BUSINESS_LOGIC.md#ablauf-benutzer-verwalten",
+        "docs/07_BUSINESS_LOGIC.md#ablauf-umstieg-auf-eine-neue-version"
+      ]
+    },
+    {
+      "titel": "Datenbanken",
+      "inhalt": [
+        "docs/08_DATABASE.md#überblick",
+        "docs/08_DATABASE.md#nicht-vorhanden",
+        "docs/08_DATABASE.md#tabelle-erweitern-oder-neu-anlegen",
+        "docs/08_DATABASE.md#sichern-exportieren-wiederherstellen",
+        "docs/08_DATABASE.md#direkt-in-die-datenbank-sehen"
+      ]
+    },
+    {
+      "titel": "Datenmodelle",
+      "inhalt": [
+        "docs/08_DATABASE.md#er-modell",
+        "docs/08_DATABASE.md#tabellen",
+        "docs/08_DATABASE.md#datenmodell-des-plans",
+        "docs/08_DATABASE.md#datenfeld-im-plan-ergänzen"
+      ]
+    },
+    { "titel": "APIs und Schnittstellen", "inhalt": ["docs/09_API.md"] },
+    { "titel": "Externe Dienste", "inhalt": ["docs/13_EXTERNAL_SERVICES.md#externe-dienste"] },
+    { "titel": "Accounts und Kosten", "inhalt": ["docs/13_EXTERNAL_SERVICES.md#accounts", "docs/13_EXTERNAL_SERVICES.md#laufende-kosten"] },
+    {
+      "titel": "Konfiguration",
+      "inhalt": [
+        "docs/10_CONFIGURATION.md#wo-etwas-eingestellt-wird",
+        "docs/10_CONFIGURATION.md#konfigurationsdateien",
+        "docs/10_CONFIGURATION.md#umgebungen",
+        "docs/10_CONFIGURATION.md#zugänge-einrichten",
+        "docs/10_CONFIGURATION.md#feste-werte-im-code"
+      ]
+    },
+    {
+      "titel": "Umgebungsvariablen",
+      "inhalt": ["docs/10_CONFIGURATION.md#umgebungsvariablen", "docs/10_CONFIGURATION.md#die-datei-env"]
+    },
+    {
+      "titel": "Installation",
+      "inhalt": [
+        "docs/11_INSTALLATION.md#schnellstart-für-erfahrene-entwickler",
+        "docs/11_INSTALLATION.md#voraussetzungen",
+        "docs/11_INSTALLATION.md#windows-einrichten",
+        "docs/11_INSTALLATION.md#macos-einrichten",
+        "docs/11_INSTALLATION.md#linux-einrichten",
+        "docs/11_INSTALLATION.md#abhängigkeiten-installieren",
+        "docs/11_INSTALLATION.md#datenbank-und-externe-dienste",
+        "docs/11_INSTALLATION.md#installation-überprüfen",
+        "docs/11_INSTALLATION.md#häufige-installationsfehler"
+      ]
+    },
+    {
+      "titel": "Lokale Entwicklungsumgebung",
+      "inhalt": ["docs/11_INSTALLATION.md#lokal-starten", "docs/11_INSTALLATION.md#arbeiten-am-projekt"]
+    },
+    { "titel": "Frontend", "inhalt": ["docs/06_CODE_DOCUMENTATION.md#frontend-im-überblick"] },
+    { "titel": "Backend", "inhalt": ["docs/06_CODE_DOCUMENTATION.md#backend-im-überblick"] },
+    { "titel": "Designsystem", "inhalt": ["docs/14_DESIGN_SYSTEM.md"] },
+    { "titel": "Authentifizierung", "inhalt": ["docs/16_SECURITY.md#authentifizierung"] },
+    { "titel": "Berechtigungen", "inhalt": ["docs/16_SECURITY.md#rollen-und-rechte"] },
+    {
+      "titel": "Sicherheit und Datenschutz",
+      "inhalt": [
+        "docs/16_SECURITY.md#schutzmaßnahmen",
+        "docs/16_SECURITY.md#geheimnisse-verwalten",
+        "docs/16_SECURITY.md#datenschutz",
+        "docs/16_SECURITY.md#bestätigte-schwachstellen-und-risiken",
+        "docs/16_SECURITY.md#sicherheitsproblem-melden-oder-beheben"
+      ]
+    },
+    { "titel": "Hosting", "inhalt": ["docs/12_DEPLOYMENT.md#hosting"] },
+    {
+      "titel": "Build und Deployment",
+      "inhalt": [
+        "docs/12_DEPLOYMENT.md#build-und-veröffentlichung",
+        "docs/12_DEPLOYMENT.md#erstmaliges-deployment",
+        "docs/12_DEPLOYMENT.md#bestehende-installation-aktualisieren",
+        "docs/12_DEPLOYMENT.md#neue-funktionen-veröffentlichen",
+        "docs/12_DEPLOYMENT.md#vorherige-version-wiederherstellen",
+        "docs/12_DEPLOYMENT.md#umzug-auf-einen-anderen-server",
+        "docs/12_DEPLOYMENT.md#anderer-hosting-anbieter",
+        "docs/12_DEPLOYMENT.md#wiederherstellung-nach-einem-ausfall"
+      ]
+    },
+    { "titel": "Git und Versionsverwaltung", "inhalt": ["docs/22_GIT_WORKFLOW.md"] },
+    { "titel": "Tests und Qualitätssicherung", "inhalt": ["docs/17_TESTING.md"] },
+    { "titel": "Fehleranalyse", "inhalt": ["docs/18_TROUBLESHOOTING.md"] },
+    { "titel": "Wartung und Weiterentwicklung", "inhalt": ["docs/15_MAINTENANCE.md"] },
+    { "titel": "Backup und Wiederherstellung", "inhalt": ["docs/21_BACKUP_AND_RESTORE.md"] },
+    { "titel": "Migration auf andere Systeme", "inhalt": ["docs/23_MIGRATION.md"] },
+    { "titel": "Bekannte Fehler", "inhalt": ["docs/19_KNOWN_ISSUES.md#bekannte-fehler", "docs/19_KNOWN_ISSUES.md#offene-aufgaben"] },
+    {
+      "titel": "Technische Schulden",
+      "inhalt": ["docs/19_KNOWN_ISSUES.md#technische-schulden", "docs/19_KNOWN_ISSUES.md#wartungs--und-übernahmerisiken"]
+    },
+    {
+      "titel": "Architekturentscheidungen",
+      "inhalt": [
+        "docs/20_ARCHITECTURE_DECISIONS.md",
+        "docs/adr/0001-eine-html-datei.md",
+        "docs/adr/0002-server-ohne-pakete.md",
+        "docs/adr/0003-sqlite.md",
+        "docs/adr/0004-admin-knopf.md",
+        "docs/adr/0005-passwort-aus-umgebung.md",
+        "docs/adr/0006-pdf-im-browser.md",
+        "docs/adr/0007-gestaltung-wie-vereinsseite.md",
+        "docs/adr/0008-fertiges-image.md",
+        "docs/adr/0009-video-linien-entfernt.md",
+        "docs/adr/0010-schlaege-gleichwertig.md",
+        "docs/adr/0011-format-bleibt-lesbar.md",
+        "docs/adr/0012-lizenzhinweis-fest.md",
+        "docs/adr/0013-oeffentliches-repository.md",
+        "docs/adr/0014-dokumentation-als-code.md"
+      ]
+    },
+    { "titel": "Optimierungsmöglichkeiten", "inhalt": ["docs/19_KNOWN_ISSUES.md#optimierungsmöglichkeiten"] },
+    { "titel": "Übergabe an andere Entwickler", "inhalt": ["docs/24_AI_HANDOVER_GUIDE.md#übergabe-an-andere-entwickler"] },
+    {
+      "titel": "Übergabe an andere KI-Modelle",
+      "inhalt": ["docs/24_AI_HANDOVER_GUIDE.md#übergabe-an-andere-ki-modelle", "AI_HANDOVER.md"]
+    },
+    { "titel": "Universelle KI-Startprompts", "inhalt": ["AI_START_PROMPT.md"] },
+    { "titel": "Dauerhafte Entwicklungsrichtlinien", "inhalt": ["AGENTS.md", "CLAUDE.md"] },
+    { "titel": "Checklisten", "inhalt": ["docs/26_CHECKLISTS.md"] },
+    { "titel": "Glossar", "inhalt": ["docs/25_GLOSSARY.md"] },
+    { "titel": "Änderungsverzeichnis", "inhalt": ["CHANGELOG.md"] },
+    {
+      "titel": "Anhang: Code- und Konfigurationsbeispiele",
+      "dateien": [
+        { "titel": "docker-compose.yml", "datei": "docker-compose.yml", "sprache": "yaml" },
+        { "titel": "docker-compose.bauen.yml", "datei": "docker-compose.bauen.yml", "sprache": "yaml" },
+        { "titel": "Dockerfile", "datei": "Dockerfile", "sprache": "dockerfile" },
+        { "titel": ".env.example", "datei": ".env.example", "sprache": "ini" },
+        { "titel": "package.json", "datei": "package.json", "sprache": "json" },
+        { "titel": "Aufbau der Datenbank", "datei": "server/datenbank.mjs", "sprache": "javascript" },
+        { "titel": "Prüfung der Plandaten", "datei": "server/plan.mjs", "sprache": "javascript" },
+        { "titel": "GitHub Actions: prüfen und veröffentlichen", "datei": ".github/workflows/pruefen.yml", "sprache": "yaml" },
+        { "titel": "OpenAPI-Beschreibung", "datei": "docs/api/openapi.yaml", "sprache": "yaml" }
+      ]
+    },
+    { "titel": "Anhang: Funktionsverzeichnis", "inhalt": ["docs/api/FUNKTIONSVERZEICHNIS.md"] },
+    {
+      "titel": "Anhang: Dokumentation bauen",
+      "inhalt": [
+        "docs/27_DOCUMENTATION_BUILD.md#ein-befehl",
+        "docs/27_DOCUMENTATION_BUILD.md#voraussetzungen",
+        "docs/27_DOCUMENTATION_BUILD.md#ohne-eigene-entwicklungsumgebung",
+        "docs/27_DOCUMENTATION_BUILD.md#was-beim-bauen-geschieht",
+        "docs/27_DOCUMENTATION_BUILD.md#weitere-befehle",
+        "docs/27_DOCUMENTATION_BUILD.md#was-die-prüfung-findet",
+        "docs/27_DOCUMENTATION_BUILD.md#schreibweise-der-markdown-dateien",
+        "docs/27_DOCUMENTATION_BUILD.md#aufbau-und-aussehen-ändern",
+        "docs/27_DOCUMENTATION_BUILD.md#abhängigkeiten-der-dokumentation"
+      ]
+    },
+    { "titel": "Anhang: Anleitung für Betreiber (README)", "inhalt": ["README.md"] }
+  ]
+}

@@ -1,0 +1,29 @@
+erDiagram
+  benutzer ||--o{ sitzungen : "hat"
+  benutzer {
+    INTEGER id PK
+    TEXT name
+    TEXT schluessel UK
+    TEXT passwort
+    TEXT rolle
+    INTEGER aktiv
+    TEXT erstellt
+    TEXT letzte_anmeldung
+  }
+  sitzungen {
+    TEXT abdruck PK
+    INTEGER benutzer_id FK
+    INTEGER zuletzt
+  }
+  fassungen {
+    INTEGER id PK
+    TEXT rev UK
+    TEXT gespeichert
+    TEXT benutzer
+    TEXT notiz
+    TEXT daten
+  }
+  angaben {
+    TEXT name PK
+    TEXT wert
+  }

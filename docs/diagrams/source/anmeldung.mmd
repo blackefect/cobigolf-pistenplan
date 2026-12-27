@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant A as anmeldung.mjs
+  participant U as benutzer.mjs
+  participant D as SQLite
+  B->>A: POST /api/anmelden mit name und passwort
+  alt schon zu viele Fehlversuche
+    A-->>B: 429 mit Wartezeit
+  else
+    A->>U: findeZumAnmelden(name)
+    U->>D: SELECT aus benutzer
+    Note over A,U: scrypt rechnen, auch bei unbekanntem Namen
+    alt Name oder Passwort falsch
+      Note over A,U: merkeFehlversuch(adresse)
+      A-->>B: 401
+    else stimmt
+      A->>D: INSERT in sitzungen, nur SHA-256 des Schlüssels
+      A-->>B: 200 und Cookie pistenplan_sitzung
+    end
+  end
+  Note over B,U: Cookie mit HttpOnly und SameSite=Strict, hinter einem HTTPS-Proxy auch Secure
+  B->>A: weitere Anfragen mit Cookie
+  A->>D: Sitzung suchen, Ruhezeit prüfen (12 Stunden)
+  A-->>B: Antwort oder 401

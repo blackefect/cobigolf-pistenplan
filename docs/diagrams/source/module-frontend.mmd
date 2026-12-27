@@ -1,0 +1,16 @@
+flowchart LR
+  dat["Daten prüfen<br/>pruefe, pruefeLauf"] --> zus["Zustand<br/>D, Z, verlauf"]
+  zus --> ent["Entwurf im<br/>localStorage"]
+  zus --> dats["Speichern<br/>datei, speichern"]
+  zus --> steu["Steuerung<br/>gehe, zeichne"]
+  steu --> kar["Karte und Übersicht<br/>zeichneKarte"]
+  steu --> bahn["Bahnseite<br/>zeichneAngaben"]
+  steu --> bue["Zeichenfläche<br/>zeichneBuehne"]
+  lin["Linie und Tempo<br/>kurve, versatz, spuren"] --> kar
+  lin --> bue
+  lin --> ball["Ball rollen<br/>rolle, halt"]
+  bau["Bausteine<br/>el, sv, knopf, feld"] --> bahn
+  bau --> verw["verwaltung.js<br/>Anmelden, Admin-Fenster"]
+  dats --> verw
+  lin --> pdf["pdf.js<br/>PdfDatei, pdfPlan"]
+  zus --> pdf

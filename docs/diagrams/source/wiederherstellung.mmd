@@ -1,0 +1,11 @@
+flowchart TB
+  a["Was ist passiert?"] --> b["Falsche Änderung<br/>gespeichert"]
+  a --> c["Daten falsch<br/>oder gelöscht"]
+  a --> d["Datenbank beschädigt,<br/>Server startet nicht"]
+  a --> e["Rechner oder<br/>Volume verloren"]
+  b --> b1["Admin, Fassungen,<br/>Zurückholen"]
+  c --> c1["Admin, Sicherung,<br/>Sicherung einspielen"]
+  d --> d1["pistenplan.sqlite<br/>umbenennen"] --> d2["Container starten,<br/>leerer Ausgangsstand"] --> c1
+  e --> e1["Docker einrichten,<br/>docker-compose.yml und<br/>Passwort setzen"] --> d2
+  c1 --> p["Prüfen: Plan, Benutzer,<br/>Copyright, neue Anmeldung"]
+  b1 --> p

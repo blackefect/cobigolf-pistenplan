@@ -8,3 +8,9 @@ node_modules/
 Thumbs.db
 
 *.sqlite
+
+# Nur zum Ausprobieren
+/daten/
+*.log
+
+handbuch-fehlerhaft.log.pdf

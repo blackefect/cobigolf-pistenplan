@@ -1,0 +1,7 @@
+flowchart TB
+  s["Seite öffnen: Lageplan und 18 Bahnen"] --> bahn["Bahn öffnen: Linien,<br/>Angaben, Ball rollen"]
+  s --> pdf["PDF<br/>herunterladen"]
+  s --> adm["Knopf Admin, anmelden"]
+  adm --> ver["Verwaltungsfenster"]
+  ver -- "Bearbeiter und Admins" --> plan["Pistenplan bearbeiten, speichern<br/>Fassungen ansehen, zurückholen<br/>eigenes Passwort ändern"]
+  ver -- "nur Admins" --> ben["Benutzer verwalten<br/>Copyright, Links, weitere Angaben<br/>Sicherung laden und einspielen"]

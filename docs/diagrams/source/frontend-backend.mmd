@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant S as Server (start.mjs)
+  participant P as Seite (seite.mjs)
+  participant D as SQLite
+  B->>S: GET /
+  S->>D: Sitzung prüfen, Fußzeile lesen
+  S->>P: baue(plan, zustand)
+  P-->>S: kleine HTML-Seite mit Daten als JSON
+  S-->>B: 200, nicht zwischenspeichern
+  B->>S: GET /stil.<Prüfsumme>.css, /stamm.<Prüfsumme>.js, /programm.<Prüfsumme>.js
+  S-->>B: 200, ein Jahr zwischenspeichern
+  Note over B,P: programm.js liest die Daten, prüft sie mit pruefe() und zeichnet mit zeichne()
+  B->>S: PUT /api/plan mit basis und daten
+  S->>D: neue Fassung anlegen
+  S-->>B: 200 mit neuer rev
+  Note over B,S: Die Seite lädt nicht neu, nur basis wird zur neuen rev

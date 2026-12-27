@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph aussen["Außerhalb dieses Repositories"]
+    luft["Luftbilder 2015,<br/>2018, 2021"] --> lage["Lage der Bahnen"]
+    cad["CAD-Modell H0<br/>1 zu 87"] --> sicht["Draufsichten und<br/>Schrägansichten"]
+    plan["Pistenplan des Vereins"] --> li["Linien, Bälle, Texte"]
+  end
+  lage --> stamm["quelle/stamm.json"]
+  lage --> karte["quelle/bilder/karte.svg"]
+  sicht --> bilder["quelle/bilder/bahn_NN.svg<br/>schraeg_NN.webp"]
+  li --> aus["quelle/ausgangsstand.json"]

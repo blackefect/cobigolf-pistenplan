@@ -1,0 +1,94 @@
+/* Aussehen des PDF-Handbuchs. Farben wie quelle/stil.css. Die Schrift setzt scripts/doku/pdf.mjs ein. */
+@font-face{font-family:"Nunito";font-weight:400;src:url(@@N400@@) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;src:url(@@N700@@) format("woff2")}
+:root{--marine:#02005B;--gold:#E6B943;--sonne:#FFBC00;--etikett:#0A3A6B;--titel:#001738;--text:#101319;--grau:#5A6272;--linie:#D5D9E2;--flaeche:#F4F5F9;--rot:#B0000C}
+*{box-sizing:border-box}
+html{font-size:10.5pt}
+body{margin:0;color:var(--text);font:400 1rem/1.5 "Nunito",Arial,sans-serif;hyphens:manual;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+p{margin:0 0 .75em;orphans:3;widows:3}
+a{color:var(--etikett);text-decoration:none}
+a.aussen{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1.2pt;text-underline-offset:2pt}
+h1,h2,h3,h4,h5{color:var(--titel);font-weight:700;line-height:1.25;break-after:avoid;break-inside:avoid}
+h2{margin:1.7em 0 .6em;font-size:1.5rem}
+h3{margin:1.4em 0 .45em;font-size:1.2rem}
+h4{margin:1.2em 0 .4em;font-size:1.05rem}
+h5{margin:1.1em 0 .35em;font-size:1rem;color:var(--etikett)}
+ul,ol{margin:0 0 .85em;padding-left:1.5em}
+li{margin:.18em 0}
+li>p{margin:0 0 .3em}
+strong{color:var(--titel)}
+code{padding:.05em .28em;background:#EDEFF6;border-radius:2pt;font:.88em/1.4 "DejaVu Sans Mono","Consolas","Menlo",monospace;overflow-wrap:anywhere}
+
+/* Kapitel */
+.kapitel{break-before:page}
+.kapitel h1{margin:0 0 1.1em;padding:0 0 .45em;border-bottom:2.4pt solid var(--gold);font-size:2.05rem}
+.kapitel h1 span{display:block;margin-bottom:.15em;color:var(--etikett);font-size:.95rem;font-weight:400}
+.kapitel h1+h2,.kapitel h1+a+h2{margin-top:0}
+.kapitel>h1+figure svg,.kapitel>h1+a+figure svg,.kapitel>h1+a+a+figure svg{max-height:196mm}
+
+/* Tabellen */
+.tabelle{margin:.5em 0 1.2em}
+table{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.38}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+th,td{padding:4.2pt 5.5pt;border-bottom:.6pt solid var(--linie);text-align:left;vertical-align:top;overflow-wrap:break-word}
+th{background:var(--marine);color:#FFFFFF;font-weight:700}
+tbody tr:nth-child(even){background:#F8F9FC}
+td code{font-size:.84em;background:none;padding:0;overflow-wrap:break-word}
+.kurz table{break-inside:avoid}
+.quer>h2:first-child{margin-top:0}
+table.sp5{font-size:.8rem}table.sp6,table.sp7{font-size:.77rem}
+.quer table{font-size:.84rem}
+td[style*="right"],th[style*="right"]{white-space:nowrap}
+
+/* Code */
+.code{margin:.6em 0 1.2em}
+.code figcaption{padding:3pt 8pt;background:var(--etikett);color:#FFFFFF;font-size:.8rem;break-after:avoid}
+pre{margin:0;padding:7pt 9pt;background:#F6F7FB;border:.6pt solid var(--linie);border-left:2.4pt solid var(--etikett);white-space:pre-wrap;overflow-wrap:anywhere;orphans:3;widows:3}
+pre code{padding:0;background:none;font-size:7.9pt;line-height:1.45;color:#1B2130}
+.hljs-comment,.hljs-quote{color:#5D6678;font-style:italic}
+.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-meta{color:#7A1FA2}
+.hljs-string,.hljs-regexp,.hljs-addition{color:#1B6E12}
+.hljs-number,.hljs-symbol,.hljs-bullet{color:#A34A00}
+.hljs-title,.hljs-section,.hljs-name{color:#0A3A6B;font-weight:700}
+.hljs-attr,.hljs-attribute,.hljs-variable,.hljs-template-variable,.hljs-property{color:#005A8C}
+.hljs-built_in,.hljs-type{color:#00696B}
+
+/* Hinweise */
+aside{margin:.8em 0 1.2em;padding:8pt 11pt;border-left:3.4pt solid;break-inside:avoid}
+aside>strong{display:block;margin-bottom:.15em}
+aside>:last-child{margin-bottom:0}
+.hinweis{background:#EDF3FA;border-color:var(--etikett)}.hinweis>strong{color:var(--etikett)}
+.warnung{background:#FDF2DC;border-color:#D08A00}.warnung>strong{color:#8A4B00}
+
+/* Bilder */
+figure{margin:1em 0 1.3em}
+.diagramm,.bild{break-inside:avoid;text-align:center}
+.diagramm svg{display:block;max-width:100%;max-height:222mm;width:auto;height:auto;margin:0 auto}
+.bild img{display:block;max-width:100%;max-height:205mm;margin:0 auto;border:.6pt solid var(--linie)}
+.bild.schmal img{max-width:62mm}
+.bild.mittel img{max-width:110mm}
+.diagramm figcaption,.bild figcaption{margin-top:6pt;color:var(--grau);font-size:.84rem}
+.kaestchen{display:inline-block;width:8.5pt;height:8.5pt;margin-right:6pt;border:1pt solid var(--etikett);vertical-align:-1pt}
+li:has(>.kaestchen){list-style:none;margin-left:-1.2em}
+
+/* Deckblatt */
+.deckblatt{position:relative;height:296.6mm;overflow:hidden;background:var(--marine);color:#FFFFFF}
+.deckblatt .oben{padding:34mm 24mm 0}
+.deckblatt .marke{color:var(--gold);font-size:12pt}
+.deckblatt h1{margin:5mm 0 5mm;color:var(--sonne);font-size:40pt;line-height:1.1}
+.deckblatt .unter{max-width:135mm;color:#FFFFFF;font-size:17pt;line-height:1.35}
+.deckblatt .bahn{margin:20mm 0 0;padding:11mm 0;background:#FFFFFF}
+.deckblatt .bahn svg{display:block;width:176mm;height:auto;margin:0 auto}
+.deckblatt dl{position:absolute;left:24mm;right:24mm;bottom:24mm;display:grid;grid-template-columns:42mm 1fr;gap:2.2mm 6mm;margin:0;padding-top:7mm;border-top:1.6pt solid var(--gold);font-size:11pt}
+.deckblatt dt{color:var(--gold)}.deckblatt dd{margin:0}
+
+/* Verzeichnis */
+.inhalt{break-before:page}
+.inhalt>h1,.vorspann>h1{margin:0 0 .9em;padding-bottom:.4em;border-bottom:2.4pt solid var(--gold);font-size:2.05rem}
+.inhalt a{display:flex;align-items:baseline;color:var(--text)}
+.inhalt a::after{content:attr(data-seite);flex:none;width:9mm;text-align:right;font-variant-numeric:tabular-nums}
+.inhalt i{flex:1;min-width:6mm;margin:0 2mm;border-bottom:.9pt dotted #A9B1C2}
+.inhalt .k{margin-top:5.5pt;color:var(--titel);font-weight:700;break-after:avoid}
+.inhalt .u{padding-left:7mm;font-size:.9rem;line-height:1.42}
+.vorspann{break-before:page}

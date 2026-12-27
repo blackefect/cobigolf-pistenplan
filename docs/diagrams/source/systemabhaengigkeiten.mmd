@@ -1,0 +1,11 @@
+flowchart LR
+  alpine["node:24-alpine<br/>von Docker Hub"] --> img["Image auf ghcr.io<br/>oder selbst gebaut"]
+  git["Git und GitHub"] --> html["Pistenplan.html<br/>und server/"]
+  node["Node.js ab 22.13"] --> html
+  html --> img
+  img --> betr["Laufender<br/>Pistenplan"]
+  docker["Docker mit Compose"] --> betr
+  betr --> br["Aktueller<br/>Browser"]
+  node --> pdf["PDF-Handbuch"]
+  npm["npm-Pakete aus<br/>package-lock.json"] --> pdf
+  chrome["Chrome oder Edge<br/>ab Version 131"] --> pdf

@@ -28,7 +28,7 @@ jobs:
 
       - name: Container bauen und starten
         run: |
-          sed "s/^PISTENPLAN_PASSWORT=.*/PISTENPLAN_PASSWORT='Probe \$HOME #18 ü'/" .env.beispiel > .env
+          sed "s/^PISTENPLAN_PASSWORT=.*/PISTENPLAN_PASSWORT='Probe \$HOME #18 ü'/" .env.example > .env
           docker compose up -d --wait --wait-timeout 90
 
       - name: Container von außen prüfen
