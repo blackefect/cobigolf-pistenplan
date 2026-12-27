@@ -509,6 +509,38 @@ test('Umstieg von Version 1.4: Linien aus dem Video verschwinden einmalig, Eigen
   await h3.ende();
 });
 
+test('Umstieg von Version 1.6: Untertitel verschwinden, alles andere bleibt', async () => {
+  const h = await starte(),
+    ohne = await plan(h);
+  await h.ende();
+  const datei = path.join(h.daten, 'pistenplan.sqlite'),
+    { rev, gespeichert, ...alt } = structuredClone(ohne);
+  alt.unter = 'Untertitel der Anlage';
+  for (const b of Object.values(alt.bahnen)) b.art = 'Untertitel der Bahn';
+  alt.bahnen[7].notiz = 'bleibt';
+  const db = new DatabaseSync(datei);
+  db.prepare('UPDATE fassungen SET daten = ?').run(JSON.stringify(alt)); // so sieht eine Datenbank aus Version 1.6 aus
+  db.close();
+
+  const h2 = await starte({}, h.daten),
+    seite = (await ruf(h2, 'GET', '/')).text,
+    p = await plan(h2);
+  assert.ok(!seite.includes('Untertitel der'), 'auch nicht im Quelltext der Seite');
+  assert.equal(p.bahnen[7].notiz, 'bleibt');
+  p.bahnen[7].notiz = ohne.bahnen[7].notiz;
+  assert.deepEqual(p, ohne);
+
+  // Die Oberfläche schickt die alten Felder nicht mehr mit, offene Seiten aus Version 1.6 noch schon.
+  const k = await als(h2);
+  delete p.unter;
+  for (const b of Object.values(p.bahnen)) delete b.art;
+  const r = await ruf(h2, 'PUT', '/api/plan', { basis: p.rev, daten: p }, k);
+  assert.equal(r.code, 200);
+  assert.equal((await ruf(h2, 'PUT', '/api/plan', { basis: r.j.rev, daten: alt }, k)).code, 200);
+  assert.ok(!(await ruf(h2, 'GET', '/')).text.includes('Untertitel der'));
+  await h2.ende();
+});
+
 test('Umstieg mit beschädigter pistenplan.json nimmt die letzte Sicherung', async () => {
   const d = await plan(H),
     daten = mkdtempSync(path.join(ordner, 'alt-'));

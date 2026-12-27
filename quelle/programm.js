@@ -102,7 +102,7 @@
   }
   function pruefe(d) {
     if (!d || typeof d !== 'object' || !d.bahnen) throw new Error('Keine Pistenplan-Daten gefunden.');
-    const o = { fassung: 1, titel: text(d.titel, 'Cobigolf Essen-Vogelheim'), unter: text(d.unter), notiz: text(d.notiz), bahnen: {} };
+    const o = { fassung: 1, titel: text(d.titel, 'Cobigolf Essen-Vogelheim'), notiz: text(d.notiz), bahnen: {} };
     for (const n of NRN) {
       const b = d.bahnen[n] || URSPRUNG.bahnen[n],
         l = (Array.isArray(b.laeufe) ? b.laeufe : []).filter((q) => q && typeof q === 'object').map((q) => pruefeLauf(q, n)),
@@ -113,7 +113,6 @@
       }
       o.bahnen[n] = {
         name: text(b.name),
-        art: text(b.art),
         notiz: text(b.notiz),
         laeufe: l.length ? eigeneFarben(l) : [pruefeLauf({ name: 'Lauf 1' }, n)],
       };
@@ -855,7 +854,7 @@
       mitSpeichern = !SERVER || E || (!!ich && stand.art === 'offen');
     tausche(
       kopf,
-      el('div', { class: 'titel' }, el('h1', {}, D.titel || 'Pistenplan'), D.unter ? el('p', {}, D.unter) : null),
+      el('div', { class: 'titel' }, el('h1', {}, D.titel || 'Pistenplan')),
       SERVER
         ? knopf('admin', 'Admin', () => oeffneVerwaltung(), {
             class: 'kn hell admin',
@@ -1084,8 +1083,8 @@
       sv('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g),
     );
   }
-  /** Blaues Etikett mit der Bahnnummer, daneben der Untertitel. */
-  const etikett = (n) => el('span', { class: 'meta' }, el('span', { class: 'nrs' }, 'Bahn ' + n), el('span', {}, D.bahnen[n].art));
+  /** Blaues Etikett mit der Bahnnummer. */
+  const etikett = (n) => el('span', { class: 'nrs' }, 'Bahn ' + n);
   function zeichneUebersicht() {
     const karten = el(
       'div',
@@ -1119,9 +1118,6 @@
               el('h2', {}, 'Angaben zur Anlage'),
               feld('Titel', 'a.titel', D.titel, (v) => {
                 D.titel = v;
-              }),
-              feld('Untertitel', 'a.unter', D.unter, (v) => {
-                D.unter = v;
               }),
               feld(
                 'Notizen zur Anlage',
@@ -1490,9 +1486,6 @@
         el('h3', {}, 'Bahn ' + Z.nr),
         feld('Name der Bahn', 'b' + Z.nr + '.name', b.name, (v) => {
           b.name = v;
-        }),
-        feld('Untertitel', 'b' + Z.nr + '.art', b.art, (v) => {
-          b.art = v;
         }),
         feld(
           'Notizen',
@@ -2207,17 +2200,7 @@
   function nebenbei() {
     // nach dem Tippen in ein Feld: alles ausser dem Formular
     document.title = D.titel || 'Pistenplan';
-    const h = kopf.querySelector('h1'),
-      t = kopf.querySelector('.titel');
-    h.textContent = D.titel || 'Pistenplan';
-    let u = t.querySelector('p');
-    if (D.unter) {
-      if (!u) {
-        u = el('p', {});
-        t.append(u);
-      }
-      u.textContent = D.unter;
-    } else if (u) u.remove();
+    kopf.querySelector('h1').textContent = D.titel || 'Pistenplan';
     zeichneKarte();
     if (Z.nr) {
       zeichneBahnkopf();

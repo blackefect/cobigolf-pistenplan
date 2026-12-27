@@ -1,12 +1,10 @@
 {
   "fassung": 1,
   "titel": "Cobigolf Essen-Vogelheim",
-  "unter": "Pistenplan mit allen 18 Bahnen. Tippe auf eine Bahn, um sie groß zu sehen.",
   "notiz": "",
   "bahnen": {
     "1": {
       "name": "Geradschlag",
-      "art": "ohne Hindernis",
       "notiz": "",
       "laeufe": [
         {
@@ -60,7 +58,6 @@
     },
     "2": {
       "name": "Käfig",
-      "art": "acht Stahlbügel rund ums Loch",
       "notiz": "",
       "laeufe": [
         {
@@ -88,7 +85,6 @@
     },
     "3": {
       "name": "Doppelbalken",
-      "art": "zwei schräge Balken",
       "notiz": "",
       "laeufe": [
         {
@@ -144,7 +140,6 @@
     },
     "4": {
       "name": "Tunnel",
-      "art": "Kasten mit schmalem Durchlass",
       "notiz": "",
       "laeufe": [
         {
@@ -176,7 +171,6 @@
     },
     "5": {
       "name": "Freischlag",
-      "art": "Flugschlag über den Hügel",
       "notiz": "",
       "laeufe": [
         {
@@ -205,7 +199,6 @@
     },
     "6": {
       "name": "Hammerbahn",
-      "art": "Rampe mit engem Durchlass",
       "notiz": "",
       "laeufe": [
         {
@@ -257,7 +250,6 @@
     },
     "7": {
       "name": "Brücke",
-      "art": "gewölbter Bogen",
       "notiz": "",
       "laeufe": [
         {
@@ -291,7 +283,6 @@
     },
     "8": {
       "name": "Germanenpott",
-      "art": "Rampe in die Schale, dann um die Ecke",
       "notiz": "",
       "laeufe": [
         {
@@ -324,7 +315,6 @@
     },
     "9": {
       "name": "Kastenpass",
-      "art": "zwei Keile bilden ein Tor",
       "notiz": "",
       "laeufe": [
         {
@@ -389,7 +379,6 @@
     },
     "10": {
       "name": "Hochtunnel",
-      "art": "Rampe und Rinne durch den Block",
       "notiz": "",
       "laeufe": [
         {
@@ -440,7 +429,6 @@
     },
     "11": {
       "name": "Mensch ärgere dich nicht",
-      "art": "zwei Balken auf den Banden",
       "notiz": "",
       "laeufe": [
         {
@@ -498,7 +486,6 @@
     },
     "12": {
       "name": "Doppelwelle",
-      "art": "Rutsche mit zwei Wellen",
       "notiz": "",
       "laeufe": [
         {
@@ -559,7 +546,6 @@
     },
     "13": {
       "name": "Waschbecken",
-      "art": "Rampe ins Becken mit Abflussrohr",
       "notiz": "",
       "laeufe": [
         {
@@ -621,7 +607,6 @@
     },
     "14": {
       "name": "Hochkrone",
-      "art": "Rampe hinauf zur Krone mit acht Zinnen",
       "notiz": "",
       "laeufe": [
         {
@@ -649,7 +634,6 @@
     },
     "15": {
       "name": "Treppe",
-      "art": "Rampe mit zwei Stufen",
       "notiz": "",
       "laeufe": [
         {
@@ -680,7 +664,6 @@
     },
     "16": {
       "name": "Hochpassage",
-      "art": "Block mit drei Ausläufen",
       "notiz": "",
       "laeufe": [
         {
@@ -756,7 +739,6 @@
     },
     "17": {
       "name": "Winkel",
-      "art": "Dreieck und Balken an der Ecke",
       "notiz": "",
       "laeufe": [
         {
@@ -831,7 +813,6 @@
     },
     "18": {
       "name": "Doppeldüse",
-      "art": "Mittelpfeiler und drei Ausläufe",
       "notiz": "",
       "laeufe": [
         {

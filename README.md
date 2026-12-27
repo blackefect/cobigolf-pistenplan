@@ -44,7 +44,11 @@ Im Browser `http://localhost:8080` öffnen, von anderen Geräten mit der IP-Adre
 
 Benutzer, Einstellungen und alle gespeicherten Änderungen bleiben erhalten.
 
-Wer nicht automatisch die neueste Fassung möchte, setzt `PISTENPLAN_VERSION`, zum Beispiel auf `1.6.0`. Alle veröffentlichten Versionen stehen beim [Image](https://github.com/blackefect/cobigolf-pistenplan/pkgs/container/cobigolf-pistenplan).
+Wer nicht automatisch die neueste Fassung möchte, setzt `PISTENPLAN_VERSION`, zum Beispiel auf `1.7.0`. Alle veröffentlichten Versionen stehen beim [Image](https://github.com/blackefect/cobigolf-pistenplan/pkgs/container/cobigolf-pistenplan).
+
+### Umstieg von Version 1.6 oder älter
+
+Untertitel gibt es nicht mehr, weder bei den Bahnen noch im Kopf der Seite oder im PDF. Auch bereits gespeicherte werden nicht mehr angezeigt.
 
 ### Umstieg von Version 1.5 oder älter
 
@@ -114,7 +118,7 @@ In Portainer stehen sie unter „Environment variables“, sonst in der `.env`. 
 | `PISTENPLAN_PASSWORT` | Passwort für den Benutzer `admin`, mindestens 8 Zeichen | keiner, muss gesetzt sein |
 | `PISTENPLAN_PORT` | Port auf deinem Rechner | `8080` |
 | `PISTENPLAN_PROXY` | `1`, wenn ein Reverse Proxy mit HTTPS davor steht | `0` |
-| `PISTENPLAN_VERSION` | Feste Version statt der neuesten, zum Beispiel `1.6.0` | `latest` |
+| `PISTENPLAN_VERSION` | Feste Version statt der neuesten, zum Beispiel `1.7.0` | `latest` |
 
 In der `.env` lässt du das Passwort in den einfachen Anführungszeichen stehen, dann sind auch Zeichen wie `$` und `#` erlaubt. Nur `'` und `\` gehen nicht. In Portainer trägst du es ohne Anführungszeichen ein.
 

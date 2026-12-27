@@ -625,10 +625,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
       bildHoch = vh * mass,
       schild = pdf.breite('Bahn ' + n, 'N400', 3.5) + 4.4 + 4, // Etikett und Abstand
       name = satz(b.name, BREIT - schild, { schrift: 'N700', gr: 6.2, farbe: PF.titel }),
-      nameBreit = name.length === 1 ? pdf.breite(b.name.trim(), 'N700', 6.2) + 5 : BREIT,
-      neben = BREIT - schild - nameBreit > 45, // Untertitel passt neben den Namen
-      art = satz(b.art, BREIT - schild - (neben ? nameBreit : 0), { gr: 3.5, farbe: PF.grau }),
-      kopfHoch = Math.max(7.6, neben ? Math.max(hoehe(name), hoehe(art) + 2.2) : hoehe(name) + hoehe(art));
+      kopfHoch = Math.max(7.6, hoehe(name));
     const spalten = () => {
       for (const [x, , t] of SP) s.text(t, x, y + 3, { gr: 2.9, farbe: PF.grau });
       y += 4.4;
@@ -698,11 +695,6 @@ async function pdfPlan(d, { zeit, entwurf }) {
       t.male(LI + schild, hier);
       hier += t.h;
     }
-    if (neben) hier = y + 2.35;
-    for (const t of art) {
-      t.male(LI + schild + (neben ? nameBreit : 0), hier);
-      hier += t.h;
-    }
     y += kopfHoch + 1.6;
     s.bild('b' + n, LI, y, mass, () =>
       pdfSpuren(
@@ -744,8 +736,7 @@ async function pdfPlan(d, { zeit, entwurf }) {
       wert = { gr: 3, farbe: PF.text },
       schild = pdf.breite('Bahn ' + n, 'N400', 3.2) + 7.6,
       name = satz(b.name, KB - schild, { schrift: 'N700', gr: 5, farbe: PF.titel }),
-      art = satz(b.art, KB, { gr: 3.1, farbe: PF.grau }),
-      kopfHoch = Math.max(6, hoehe(name)) + hoehe(art) + 1.6,
+      kopfHoch = Math.max(6, hoehe(name)) + 1.6,
       kk = 0.095; // Abschlagkreis
     const laeufe = b.laeufe.map((l) => {
       const kreisHoch = (st.ring ? 80 : 56) * kk,
@@ -812,7 +803,6 @@ async function pdfPlan(d, { zeit, entwurf }) {
         hier += 3.2;
         pdfEtikett(s, 'Bahn ' + n, x, hier + 0.5, 3.2);
         stapel(name, x + schild, hier);
-        stapel(art, x, hier + Math.max(6, hoehe(name)) + 0.4);
         hier += kopfHoch;
         s.bild('b' + n, x, hier, mass, () =>
           pdfSpuren(
@@ -945,13 +935,11 @@ async function pdfPlan(d, { zeit, entwurf }) {
 
   /* Deckblatt */
   s = deckblatt;
-  const gross = zeilen(titel, 130, 'N700', 9.6).slice(0, 3),
-    unter = zeilen(d.unter === URSPRUNG.unter ? 'Pistenplan mit allen 18 Bahnen' : d.unter, 130, 'N400', 4.4).slice(0, 3),
-    band = 7 + gross.length * 11 + unter.length * 5.6 + 4;
+  const gross = zeilen(titel, 122, 'N700', 9.6).slice(0, 3),
+    band = 13 + gross.length * 11;
   s.kasten(0, 0, 210, band, PF.marine);
   gross.forEach((t, i) => s.text(t, LI, 15.5 + i * 11, { schrift: 'N700', gr: 9.6, farbe: PF.sonne }));
-  unter.forEach((t, i) => s.text(t, LI, 10.5 + gross.length * 11 + i * 5.6, { gr: 4.4, farbe: '#FFFFFF' }));
-  s.text(stempel, RE, band - 6.1, { gr: 3.7, farbe: '#FFFFFF', anker: 1 });
+  s.text(stempel, RE, band - 8.5, { gr: 3.7, farbe: '#FFFFFF', anker: 1 });
   const [, , kw, kh] = pdf.bild('karte').rahmen,
     kartenHoch = Math.min(283 - band - 6 - (nachVorn ? endeHoch + 7 : 0), (140 / kw) * kh),
     mass = kartenHoch / kh;

@@ -1,4 +1,5 @@
 // Prüft die Plandaten und liefert eine saubere Kopie ohne fremde Felder.
+// Untertitel gibt es seit Version 1.7 nicht mehr. „unter“ und „art“ bleiben leer dabei, damit ältere Versionen die Daten weiter lesen.
 import { Abgelehnt } from './fehler.mjs';
 
 const istText = (v, max) => typeof v === 'string' && v.length <= max;
@@ -42,20 +43,14 @@ function pruefeLauf(l, wo) {
 
 export function pruefePlan(d) {
   verlange(istObjekt(d) && istObjekt(d.bahnen), 'Die Daten haben nicht die erwartete Form.');
-  verlange(
-    istText(d.titel, 500) && istText(d.unter, 2000) && istText(d.notiz, 100_000),
-    'Titel oder Notizen der Anlage sind ungültig oder zu lang.',
-  );
-  const plan = { fassung: 1, titel: d.titel, unter: d.unter, notiz: d.notiz, bahnen: {} };
+  verlange(istText(d.titel, 500) && istText(d.notiz, 100_000), 'Titel oder Notizen der Anlage sind ungültig oder zu lang.');
+  const plan = { fassung: 1, titel: d.titel, unter: '', notiz: d.notiz, bahnen: {} };
   for (let n = 1; n <= 18; n++) {
     const b = d.bahnen[n];
     const wo = `Bahn ${n}`;
-    verlange(
-      istObjekt(b) && istText(b.name, 500) && istText(b.art, 2000) && istText(b.notiz, 100_000),
-      `${wo}: Name, Untertitel oder Notizen sind ungültig oder zu lang.`,
-    );
+    verlange(istObjekt(b) && istText(b.name, 500) && istText(b.notiz, 100_000), `${wo}: Name oder Notizen sind ungültig oder zu lang.`);
     verlange(istListe(b.laeufe, 1, 60), `${wo}: Es braucht 1 bis 60 Läufe.`);
-    plan.bahnen[n] = { name: b.name, art: b.art, notiz: b.notiz, laeufe: b.laeufe.map((l) => pruefeLauf(l, wo)) };
+    plan.bahnen[n] = { name: b.name, art: '', notiz: b.notiz, laeufe: b.laeufe.map((l) => pruefeLauf(l, wo)) };
   }
   return plan;
 }
