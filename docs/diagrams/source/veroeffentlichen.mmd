@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  participant E as Entwickler
+  participant G as GitHub
+  participant R as ghcr.io
+  participant D as Docker beim Betreiber
+  Note over E,G: Ändern, Version in package.json erhöhen, npm run bauen, npm run pruefen
+  E->>G: git push auf main
+  Note over G,R: Job pruefen, erst danach geht es weiter
+  G->>R: Image latest und neue Versionsmarke
+  G->>R: Job abrufen: ohne Anmeldung starten
+  D->>R: docker compose up -d oder Re-pull image
+  R-->>D: neues Image
+  Note over R,D: Container ersetzen, Volume bleibt. Der Start hebt den Aufbau der Datenbank an.

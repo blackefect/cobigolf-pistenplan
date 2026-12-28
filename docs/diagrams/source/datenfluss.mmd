@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph bauen["Beim Entwickeln"]
+    q1["quelle/programm.js<br/>verwaltung.js, pdf.js"] --> b["quelle/bauen.mjs"]
+    q2["quelle/stil.css<br/>schriften/, bilder/"] --> b
+    q3["quelle/stamm.json<br/>ausgangsstand.json"] --> b
+  end
+  b --> h["Pistenplan.html"]
+  h -- "wird beim Start zerlegt" --> se["seite.mjs"]
+  subgraph betrieb["Beim Betrieb"]
+    se
+    ab["ablage.mjs"] -- "geltende Fassung" --> se
+    ab -- "neue Zeile in fassungen" --> db[("pistenplan.sqlite")]
+  end
+  se --> br["Browser"]
+  br -- "PUT /api/plan" --> ab
+  br --> pdf["PDF"]
+  br --> ex["Einzeldatei"]
+  br --> en["Entwurf im<br/>localStorage"]

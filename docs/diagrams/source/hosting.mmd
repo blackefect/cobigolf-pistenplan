@@ -1,0 +1,12 @@
+flowchart TB
+  b1["Geräte im Heimnetz"] -- "http://IP:8080" --> port
+  b2["Geräte im Internet"] -- "https://eigene-domain" --> proxy["Reverse Proxy<br/>Caddy, Traefik, Nginx<br/>empfohlen, nicht enthalten"]
+  proxy -- "http, X-Forwarded-For" --> port
+  subgraph docker["Docker auf dem eigenen Gerät"]
+    port["Port PISTENPLAN_PORT<br/>Standard 8080"] --> n
+    subgraph c["Container pistenplan"]
+      n["node server/start.mjs<br/>Benutzer node, UID 1000<br/>Dateisystem nur lesbar"]
+    end
+    n --> v[("Volume pistenplan_daten<br/>eingehängt unter /daten")]
+    hc["HEALTHCHECK<br/>alle 30 Sekunden"] --> n
+  end

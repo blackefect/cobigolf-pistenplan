@@ -1,0 +1,17 @@
+flowchart TB
+  push["Push auf main"] --> pr
+  pull["Pull Request"] --> pr
+  subgraph wf["pruefen.yml: Prüfen und veröffentlichen"]
+    pr["Job pruefen<br/>Servertests, Stand der HTML-Datei,<br/>Container bauen und von außen prüfen"]
+    pr -- "nur main" --> ve["Job veroeffentlichen<br/>Image für amd64 und arm64"]
+    ve --> ab["Job abrufen<br/>Image ohne Anmeldung starten"]
+  end
+  ve --> g1["ghcr.io, Marke latest<br/>bei jedem Lauf neu"]
+  ve --> g2["ghcr.io, Marke x.y.z<br/>nur wenn noch nicht da"]
+  subgraph wd["dokumentation.yml: Dokumentation"]
+    d1["Job dokumentation<br/>Inhalt prüfen, PDF bauen,<br/>Browserprüfungen"]
+  end
+  push --> d1
+  pull --> d1
+  hand["Von Hand gestartet"] --> d1
+  d1 --> art["PDF als Download<br/>am Lauf"]

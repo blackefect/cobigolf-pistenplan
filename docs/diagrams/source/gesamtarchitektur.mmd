@@ -1,0 +1,17 @@
+flowchart TB
+  repo["GitHub: Repository"] -- "Push auf main" --> actions["GitHub Actions<br/>prüfen und bauen"]
+  actions -- "geprüftes Image" --> ghcr["GitHub: Image-Ablage<br/>ghcr.io"]
+  browser["Browser des Besuchers<br/>programm.js, stil.css"]
+  subgraph wirt["Eigener Rechner, NAS oder Server"]
+    proxy["Reverse Proxy mit HTTPS<br/>nur für das Internet nötig"]
+    subgraph container["Docker-Container pistenplan"]
+      server["Node.js-Server<br/>server/start.mjs"]
+    end
+    volume[("Volume pistenplan_daten<br/>pistenplan.sqlite<br/>sicherungen/")]
+  end
+  ghcr -- "docker compose up" --> server
+  browser -- "HTTP, Port 8080" --> server
+  browser -. "HTTPS" .-> proxy
+  proxy -. "HTTP" .-> server
+  server -- "lesen, schreiben" --> volume
+  server -- "herunterladen" --> datei["Einzeldatei Pistenplan.html<br/>läuft auch ohne Server"]

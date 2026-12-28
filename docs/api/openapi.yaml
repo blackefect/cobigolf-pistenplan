@@ -1,0 +1,419 @@
+openapi: 3.1.0
+info:
+  title: Cobigolf Pistenplan
+  version: 1.8.0
+  description: |
+    Schnittstelle zwischen Oberfläche und Server. Umsetzung in server/start.mjs.
+    Alles außer GET braucht den Kopf "X-Pistenplan: 1". Er schützt davor, dass fremde Seiten im Namen eines Angemeldeten schreiben.
+  license:
+    name: Noch keine Lizenz festgelegt
+    identifier: LicenseRef-offen
+servers:
+  - url: http://localhost:8080
+    description: Lokaler Container
+tags:
+  - name: Plan
+    description: Pistenplan lesen und speichern
+  - name: Anmeldung
+    description: An- und abmelden, eigenes Passwort
+  - name: Fassungen
+    description: Frühere Stände des Plans
+  - name: Verwaltung
+    description: Nur für Admins
+security:
+  - sitzung: []
+paths:
+  /api/plan:
+    get:
+      tags: [Plan]
+      operationId: planLesen
+      summary: Geltende Fassung lesen
+      security: []
+      responses:
+        '200':
+          description: Plan mit Kennung und Zeitpunkt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GeltenderPlan' }
+        '500': { $ref: '#/components/responses/Serverfehler' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+    put:
+      tags: [Plan]
+      operationId: planSpeichern
+      summary: Plan als neue Fassung speichern
+      parameters: [{ $ref: '#/components/parameters/Eigen' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [basis, daten]
+              properties:
+                basis: { type: string, description: 'rev der Fassung, auf der die Änderung beruht' }
+                daten: { $ref: '#/components/schemas/Plan' }
+      responses:
+        '200': { $ref: '#/components/responses/NeueFassung' }
+        '409':
+          description: Inzwischen wurde anderswo gespeichert
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Fehler'
+                  - $ref: '#/components/schemas/Kennung'
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+  /api/anmelden:
+    post:
+      tags: [Anmeldung]
+      operationId: anmelden
+      summary: Anmelden, setzt den Cookie pistenplan_sitzung
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Eigen' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, passwort]
+              properties:
+                name: { type: string, maxLength: 200 }
+                passwort: { type: string, maxLength: 1024 }
+      responses:
+        '200':
+          description: Angemeldet
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ich:
+                    type: object
+                    properties:
+                      name: { type: string }
+                      rolle: { $ref: '#/components/schemas/Rolle' }
+                  rev: { type: string }
+        '401': { $ref: '#/components/responses/Abgelehnt' }
+        '429':
+          description: Zu viele Versuche
+          headers:
+            Retry-After: { description: Sekunden bis zum nächsten Versuch, schema: { type: integer } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Fehler' }
+        '503':
+          description: Es gibt noch keinen Admin
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Fehler' }
+  /api/abmelden:
+    post:
+      tags: [Anmeldung]
+      operationId: abmelden
+      summary: Sitzung beenden
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Eigen' }]
+      responses:
+        '200': { $ref: '#/components/responses/Leer' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+  /api/passwort:
+    put:
+      tags: [Anmeldung]
+      operationId: passwortAendern
+      summary: Eigenes Passwort ändern, meldet andere Geräte ab
+      parameters: [{ $ref: '#/components/parameters/Eigen' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alt, neu]
+              properties:
+                alt: { type: string }
+                neu: { type: string, minLength: 8, maxLength: 1024 }
+      responses:
+        '200': { $ref: '#/components/responses/Leer' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+  /api/fassungen:
+    get:
+      tags: [Fassungen]
+      operationId: fassungenListen
+      summary: Höchstens 200 Fassungen, neueste zuerst
+      responses:
+        '200':
+          description: Liste ohne die Plandaten
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fassungen:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        gespeichert: { type: string, description: Leer beim Ausgangsstand }
+                        benutzer: { type: string }
+                        notiz: { type: string }
+                        aktuell: { type: boolean }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+  /api/fassungen/{id}:
+    post:
+      tags: [Fassungen]
+      operationId: fassungZurueckholen
+      summary: Frühere Fassung als neue speichern
+      parameters: [{ $ref: '#/components/parameters/Id' }, { $ref: '#/components/parameters/Eigen' }]
+      responses:
+        '200': { $ref: '#/components/responses/NeueFassung' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+  /api/fusszeile:
+    put:
+      tags: [Verwaltung]
+      operationId: fusszeileSpeichern
+      summary: Copyright, Links und weitere Angaben (nur Admin)
+      parameters: [{ $ref: '#/components/parameters/Eigen' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Fusszeile' }
+      responses:
+        '200':
+          description: Gespeicherte Werte
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Fusszeile' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+  /api/benutzer:
+    get:
+      tags: [Verwaltung]
+      operationId: benutzerListen
+      summary: Alle Konten (nur Admin)
+      responses:
+        '200': { $ref: '#/components/responses/Benutzerliste' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+    post:
+      tags: [Verwaltung]
+      operationId: benutzerAnlegen
+      summary: Konto anlegen (nur Admin)
+      parameters: [{ $ref: '#/components/parameters/Eigen' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, passwort, rolle]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 40 }
+                passwort: { type: string, minLength: 8, maxLength: 1024 }
+                rolle: { $ref: '#/components/schemas/Rolle' }
+      responses:
+        '200': { $ref: '#/components/responses/Benutzerliste' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+  /api/benutzer/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    put:
+      tags: [Verwaltung]
+      operationId: benutzerAendern
+      summary: Rolle, Sperre oder Passwort ändern (nur Admin)
+      parameters: [{ $ref: '#/components/parameters/Eigen' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rolle: { $ref: '#/components/schemas/Rolle' }
+                aktiv: { type: boolean }
+                passwort: { type: string, minLength: 8, maxLength: 1024 }
+      responses:
+        '200': { $ref: '#/components/responses/Benutzerliste' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+    delete:
+      tags: [Verwaltung]
+      operationId: benutzerLoeschen
+      summary: Konto löschen (nur Admin)
+      parameters: [{ $ref: '#/components/parameters/Eigen' }]
+      responses:
+        '200': { $ref: '#/components/responses/Benutzerliste' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+  /api/sicherung:
+    get:
+      tags: [Verwaltung]
+      operationId: sicherungLaden
+      summary: Ganze Datenbank herunterladen (nur Admin)
+      responses:
+        '200':
+          description: SQLite-Datei mit Benutzernamen und abgeleiteten Passwörtern
+          content:
+            application/vnd.sqlite3: {}
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+    post:
+      tags: [Verwaltung]
+      operationId: sicherungEinspielen
+      summary: Ganzen Inhalt durch eine Sicherung ersetzen (nur Admin)
+      parameters: [{ $ref: '#/components/parameters/Eigen' }]
+      requestBody:
+        required: true
+        description: Höchstens 200 MB
+        content:
+          application/vnd.sqlite3: {}
+      responses:
+        '200': { $ref: '#/components/responses/Leer' }
+        4XX: { $ref: '#/components/responses/Abgelehnt' }
+components:
+  securitySchemes:
+    sitzung:
+      type: apiKey
+      in: cookie
+      name: pistenplan_sitzung
+  parameters:
+    Eigen:
+      name: X-Pistenplan
+      in: header
+      required: true
+      schema: { type: string, const: '1' }
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  responses:
+    Abgelehnt:
+      description: Anfrage abgelehnt, der Text ist für Menschen gedacht
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Fehler' }
+    Serverfehler:
+      description: Unerwarteter Fehler, Einzelheiten nur im Protokoll
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Fehler' }
+    Leer:
+      description: Erledigt
+      content:
+        application/json:
+          schema: { type: object, maxProperties: 0 }
+    NeueFassung:
+      description: Gespeichert
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Kennung' }
+    Benutzerliste:
+      description: Alle Konten nach der Änderung
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              benutzer:
+                type: array
+                items: { $ref: '#/components/schemas/Benutzer' }
+  schemas:
+    Rolle: { type: string, enum: [admin, bearbeiter] }
+    Fehler:
+      type: object
+      required: [fehler]
+      properties:
+        fehler: { type: string }
+        warten: { type: integer, description: Sekunden bis zum nächsten Anmeldeversuch }
+    Kennung:
+      type: object
+      required: [rev, gespeichert]
+      properties:
+        rev: { type: string }
+        gespeichert: { type: string }
+    Benutzer:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        rolle: { $ref: '#/components/schemas/Rolle' }
+        aktiv: { type: boolean }
+        erstellt: { type: string, format: date-time }
+        letzteAnmeldung: { type: [string, 'null'], format: date-time }
+    Fusszeile:
+      type: object
+      required: [text, links]
+      properties:
+        text: { type: string, maxLength: 5000 }
+        links:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [name, adresse]
+            properties:
+              name: { type: string, minLength: 1, maxLength: 80 }
+              adresse: { type: string, maxLength: 1000, description: 'Beginnt mit https:, http: oder mailto:' }
+        zusatz: { type: string, maxLength: 5000 }
+    Plan:
+      type: object
+      required: [titel, notiz, bahnen]
+      properties:
+        fassung: { type: integer, const: 1 }
+        titel: { type: string, maxLength: 500 }
+        notiz: { type: string, maxLength: 100000 }
+        bahnen:
+          type: object
+          description: Genau die Schlüssel 1 bis 18
+          minProperties: 18
+          additionalProperties: { $ref: '#/components/schemas/Bahn' }
+    GeltenderPlan:
+      allOf:
+        - $ref: '#/components/schemas/Kennung'
+        - $ref: '#/components/schemas/Plan'
+    Bahn:
+      type: object
+      required: [name, notiz, laeufe]
+      properties:
+        name: { type: string, maxLength: 500 }
+        notiz: { type: string, maxLength: 100000 }
+        laeufe:
+          type: array
+          minItems: 1
+          maxItems: 60
+          items: { $ref: '#/components/schemas/Lauf' }
+    Lauf:
+      type: object
+      required: [id, name, farbe, text, ablegen, abl, richtung, baelle, mehr, quelle, dauer, p]
+      properties:
+        id: { type: string, maxLength: 80 }
+        name: { type: string, maxLength: 500 }
+        farbe: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+        zeigen: { type: boolean, default: true }
+        text: { type: string, maxLength: 20000 }
+        ablegen: { type: string, maxLength: 20000 }
+        abl:
+          type: array
+          maxItems: 60
+          items: { type: array, prefixItems: [{ type: number }, { type: number }], minItems: 2 }
+        richtung: { type: string, maxLength: 20000 }
+        baelle: { type: string, maxLength: 20000 }
+        mehr:
+          type: array
+          maxItems: 60
+          items:
+            type: object
+            required: [k, v]
+            properties:
+              k: { type: string, maxLength: 500 }
+              v: { type: string, maxLength: 20000 }
+        quelle: { type: string, maxLength: 20000 }
+        dauer: { type: number }
+        p:
+          type: array
+          description: 'Punkte [x, y, Bande 1 oder Bogen 0, immer 0, Zeit in s oder null], in mm im Maßstab 1:87'
+          minItems: 2
+          maxItems: 1000
+          items:
+            type: array
+            minItems: 2
+            maxItems: 5

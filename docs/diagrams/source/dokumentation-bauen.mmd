@@ -1,0 +1,11 @@
+flowchart TB
+  c["npm run docs:build"] --> v["Funktionsverzeichnis aus<br/>dem Quellcode erzeugen"]
+  v --> d["Mermaid-Quellen als<br/>SVG zeichnen"]
+  d --> p["Inhalt prüfen: Links, Pfade,<br/>Codeauszüge, Funktionen,<br/>Variablen, Endpunkte"]
+  p -- "Fehler" --> x["Abbruch mit Liste"]
+  p --> k["Kapitel nach kapitel.json<br/>zusammensetzen"]
+  k --> e1["1. Durchgang: PDF drucken,<br/>Seitenzahlen auslesen"]
+  e1 --> e2["2. Durchgang: Seitenzahlen<br/>ins Verzeichnis, PDF drucken"]
+  e2 --> q["PDF prüfen: Kapitel, Links,<br/>Lesezeichen, leere Seiten,<br/>abgeschnittene Inhalte"]
+  q -- "Fehler" --> x
+  q --> f["docs/pdf/…pdf<br/>alte Fassung ersetzen"]

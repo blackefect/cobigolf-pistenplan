@@ -1,0 +1,9 @@
+flowchart TB
+  a["Speichern gedrückt"] --> b["PUT /api/plan<br/>basis = zuletzt geladene rev"]
+  b -- "200: basis passt" --> d["neue Fassung, neue rev<br/>Meldung: Gespeichert"]
+  b -- "409: anderswo gespeichert" --> e["Fenster: Es gibt<br/>eine neuere Fassung"]
+  b -- "401: abgelaufen" --> i["Anmelden, danach<br/>erneut speichern"]
+  b -- "kein Netz" --> h["Entwurf bleibt<br/>im Browser"]
+  e --> f["Meine Fassung speichern:<br/>basis = neue rev, noch einmal"]
+  e --> g["Neuere Fassung laden:<br/>eigene Änderungen über<br/>Rückgängig erreichbar"]
+  e --> k["Abbrechen:<br/>nichts geändert"]

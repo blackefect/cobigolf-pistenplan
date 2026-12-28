@@ -1,0 +1,11 @@
+flowchart TB
+  a["Knopf PDF: alsPdf(), pdfPlan(D)"] --> n["Notizen zur Anlage"]
+  n --> ka["karte(n) für jede Bahn"]
+  ka -- "bis 200 mm hoch" --> se["setzeKarten():<br/>zwei Spalten"]
+  ka -- "höher" --> br["breiteBahn(n): volle Breite,<br/>auch über mehrere Seiten"]
+  br --> q["Quellen, Copyright, Links, Kartendaten"]
+  se --> q
+  q --> dk["Seite 1: Lageplan und Verzeichnis,<br/>erst jetzt stehen die Seitenzahlen fest"]
+  dk --> s["PdfDatei.fertig(): Schriften,<br/>Bilder, Links, Lesezeichen"]
+  s --> z["schreibe(): packen, Datei bauen"]
+  z --> l["lade(): Download"]

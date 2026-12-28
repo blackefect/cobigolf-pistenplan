@@ -6,6 +6,20 @@ Interaktiver Pistenplan der Anlage mit Lageplan, allen 18 Bahnen, Läufen, Bäll
 - **Ändern** kann nur, wer ein Benutzerkonto hat. Der kleine Knopf „Admin“ oben rechts öffnet die Anmeldung und danach die Verwaltung.
 - **Gespeichert** wird alles in einer SQLite-Datenbank: Pistenplan, Fassungen, Benutzer und Copyright. Dafür ist kein weiterer Container nötig.
 
+## Inhalt
+
+- [Einrichten](#einrichten): [Portainer](#mit-portainer), [Kommandozeile](#auf-der-kommandozeile), [Anmelden](#anmelden)
+- [Updates holen](#updates-holen)
+- [Als PDF herunterladen](#als-pdf-herunterladen)
+- [Verwaltung](#verwaltung)
+- [Einstellungen](#einstellungen)
+- [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
+- [Aus dem Internet erreichbar machen](#aus-dem-internet-erreichbar-machen)
+- [Daten und Sicherung](#daten-und-sicherung)
+- [Weiterentwickeln](#weiterentwickeln)
+- [Technische Dokumentation](#technische-dokumentation)
+- [Quellen](#quellen)
+
 ## Einrichten
 
 Du brauchst nur [Docker](https://docs.docker.com/get-started/get-docker/) und die Datei [`docker-compose.yml`](docker-compose.yml). Das fertige Image liegt bei GitHub unter `ghcr.io/blackefect/cobigolf-pistenplan` und läuft auf PC, Server, NAS und Raspberry Pi (amd64 und arm64).
@@ -21,12 +35,12 @@ Dockge, Synology Container Manager und ähnliche Programme gehen genauso: Compos
 
 ### Auf der Kommandozeile
 
-1. Die Dateien `docker-compose.yml` und `.env.beispiel` in einen Ordner legen, zum Beispiel so:
+1. Die Dateien `docker-compose.yml` und `.env.example` in einen Ordner legen, zum Beispiel so:
 
        git clone https://github.com/blackefect/cobigolf-pistenplan.git
        cd cobigolf-pistenplan
 
-2. `.env.beispiel` als `.env` kopieren und bei `PISTENPLAN_PASSWORT` zwischen den Anführungszeichen ein Passwort eintragen, mindestens 8 Zeichen.
+2. `.env.example` als `.env` kopieren und bei `PISTENPLAN_PASSWORT` zwischen den Anführungszeichen ein Passwort eintragen, mindestens 8 Zeichen.
 3. Starten:
 
        docker compose up -d
@@ -66,7 +80,7 @@ Die aus dem Video gemessenen Linien („Im Video“, „Video 1“, „Video 2�
 
 - Anmelden als `admin` mit dem Passwort aus der `.env`.
 - Die versteckte Seite gibt es nicht mehr, `/bearbeiten` führt zur normalen Seite. Die Zeile `PISTENPLAN_BEARBEITEN` in der `.env` kannst du löschen.
-- Gibt es noch keine `.env`, sondern eine `passwort.txt`: `.env.beispiel` als `.env` kopieren und das Passwort dort eintragen.
+- Gibt es noch keine `.env`, sondern eine `passwort.txt`: `.env.example` als `.env` kopieren und das Passwort dort eintragen.
 
 ## Als PDF herunterladen
 
@@ -161,29 +175,9 @@ Startet der Server wegen einer beschädigten Datenbank nicht mehr, benennst du s
     docker compose run --rm pistenplan mv /daten/pistenplan.sqlite /daten/pistenplan.kaputt
     docker compose up -d
 
-## Aufbau des Projekts
+## Weiterentwickeln
 
-| Pfad | Inhalt |
-| --- | --- |
-| `server/start.mjs` | Start und Adressen des Servers, ohne Zusatzpakete |
-| `server/einstellungen.mjs` | Einstellungen aus der `.env` |
-| `server/datenbank.mjs` | Aufbau der SQLite-Datenbank und spätere Änderungen daran |
-| `server/benutzer.mjs`, `server/passwort.mjs` | Benutzerkonten, Rollen, Passwörter |
-| `server/anmeldung.mjs` | Anmelden, Sitzungen, Bremse gegen Raten |
-| `server/ablage.mjs`, `server/plan.mjs` | Fassungen des Pistenplans, Prüfung der Daten |
-| `server/fusszeile.mjs`, `server/sicherung.mjs` | Copyright-Text, Sicherungen |
-| `server/umstieg.mjs` | einmalige Anpassungen an Daten aus früheren Versionen |
-| `server/seite.mjs`, `server/antworten.mjs` | Auslieferung der Seite |
-| `Pistenplan.html` | fertige Seite, läuft auch allein als Datei. Wird aus `quelle/` gebaut |
-| `quelle/programm.js`, `quelle/stil.css` | Programm und Aussehen der Seite, die Farben stehen ganz oben in `stil.css` |
-| `quelle/verwaltung.js` | Anmeldung und Verwaltungsfenster |
-| `quelle/pdf.js`, `quelle/schrift.mjs` | PDF erzeugen, Schriften dafür einlesen |
-| `quelle/ausgangsstand.json` | mitgelieferte Läufe, Bälle und Texte |
-| `quelle/bilder/`, `quelle/stamm.json` | Lageplan, Bahnen und ihre Lage auf der Karte |
-| `pruefung/` | automatische Prüfungen des Servers |
-| `Dockerfile`, `docker-compose.bauen.yml` | nur nötig, um das Image selbst zu bauen |
-
-Nach Änderungen in `quelle/` neu bauen und prüfen (Node.js ab Version 22.13):
+Der Server liegt in `server/`, die Seite in `quelle/`, die Tests in `pruefung/`. `Pistenplan.html` wird aus `quelle/` gebaut und läuft auch allein als Datei. Nach Änderungen in `quelle/` neu bauen und prüfen (Node.js ab Version 22.13):
 
     npm run bauen
     npm run pruefen
@@ -192,7 +186,27 @@ Den Container aus dem eigenen Quelltext bauen und starten:
 
     docker compose -f docker-compose.yml -f docker-compose.bauen.yml up -d
 
-Bei jedem Hochladen prüft GitHub alles und veröffentlicht danach das neue Image, siehe Reiter „Actions“.
+Jeder Push auf `main` wird von GitHub geprüft und danach als neues Image veröffentlicht, siehe Reiter „Actions“. Regeln für Änderungen stehen in [AGENTS.md](AGENTS.md), alle Versionen in [CHANGELOG.md](CHANGELOG.md).
+
+## Technische Dokumentation
+
+Das vollständige Handbuch gibt es als PDF im Ordner [`docs/pdf/`](docs/pdf/) und hier zum Lesen. Mit `npm ci` und `npm run docs:build` wird das PDF neu erstellt.
+
+| Verstehen | Betreiben | Ändern |
+| --- | --- | --- |
+| [01 Projektübersicht](docs/01_PROJECT_OVERVIEW.md) | [10 Konfiguration](docs/10_CONFIGURATION.md) | [06 Code-Dokumentation](docs/06_CODE_DOCUMENTATION.md) |
+| [02 Funktionsumfang](docs/02_FEATURES.md) | [11 Installation](docs/11_INSTALLATION.md) | [08 Datenbank](docs/08_DATABASE.md) |
+| [03 Technologie-Stack](docs/03_TECH_STACK.md) | [12 Hosting und Deployment](docs/12_DEPLOYMENT.md) | [09 Schnittstellen](docs/09_API.md) |
+| [04 Architektur](docs/04_ARCHITECTURE.md) | [13 Externe Dienste, Kosten](docs/13_EXTERNAL_SERVICES.md) | [14 Designsystem](docs/14_DESIGN_SYSTEM.md) |
+| [05 Projektstruktur](docs/05_PROJECT_STRUCTURE.md) | [16 Sicherheit, Datenschutz](docs/16_SECURITY.md) | [15 Wartung, Änderungsmatrix](docs/15_MAINTENANCE.md) |
+| [07 Geschäftslogik](docs/07_BUSINESS_LOGIC.md) | [18 Fehlerbehebung](docs/18_TROUBLESHOOTING.md) | [17 Tests](docs/17_TESTING.md) |
+| [19 Bekannte Probleme](docs/19_KNOWN_ISSUES.md) | [21 Backup, Wiederherstellung](docs/21_BACKUP_AND_RESTORE.md) | [22 Git-Workflow](docs/22_GIT_WORKFLOW.md) |
+| [20 Architekturentscheidungen](docs/20_ARCHITECTURE_DECISIONS.md) | [23 Migration](docs/23_MIGRATION.md) | [24 Übergabe](docs/24_AI_HANDOVER_GUIDE.md) |
+| [25 Glossar](docs/25_GLOSSARY.md) | [26 Checklisten](docs/26_CHECKLISTS.md) | [27 Dokumentation bauen](docs/27_DOCUMENTATION_BUILD.md) |
+
+Dazu [Funktionsverzeichnis](docs/api/FUNKTIONSVERZEICHNIS.md) und [OpenAPI-Beschreibung](docs/api/openapi.yaml).
+
+**Für andere KI-Modelle:** [AI_HANDOVER.md](AI_HANDOVER.md) zum Einlesen, [AI_START_PROMPT.md](AI_START_PROMPT.md) zum Kopieren.
 
 ## Quellen
 

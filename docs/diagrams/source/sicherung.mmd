@@ -1,0 +1,9 @@
+flowchart TB
+  start["Start des Servers<br/>und danach jede Stunde"] --> t{"Kopie von heute<br/>schon da?"}
+  t -- ja --> nix["nichts tun"]
+  t -- nein --> k["VACUUM INTO: neue Datei<br/>im Ordner sicherungen/"]
+  k --> alt["mehr als 14 Tage:<br/>älteste löschen"]
+  adm["Admin: Sicherung<br/>herunterladen"] --> tmp["Kopie anlegen, senden,<br/>Kopie löschen"] --> pc["Datei auf dem<br/>eigenen Rechner"]
+  cp["docker compose cp"] --> ord["ganzer Ordner /daten<br/>auf dem Rechner"]
+  pc --> ext["an zweitem Ort<br/>aufbewahren"]
+  ord --> ext

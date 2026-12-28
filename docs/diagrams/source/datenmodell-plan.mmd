@@ -1,0 +1,40 @@
+classDiagram
+  direction TB
+  class Plan {
+    fassung: 1
+    titel: Text
+    notiz: Text
+    bahnen: 1 bis 18
+  }
+  class Bahn {
+    name: Text
+    notiz: Text
+    laeufe: 1 bis 60
+  }
+  class Lauf {
+    id: Text
+    name: Text
+    farbe: #RRGGBB
+    zeigen: ja oder nein
+    text, ablegen, richtung, baelle: Text
+    quelle: Text
+    dauer: 0,5 bis 60 s
+    abl: Ablegepunkte
+    mehr: eigene Angaben
+    p: Punkte der Linie
+  }
+  class Punkt {
+    0 x in mm, Maßstab 1 zu 87
+    1 y in mm, nach unten
+    2 Bande 1, Bogen 0
+    3 immer 0, früher Strichelung
+    4 Zeit in s oder null
+  }
+  class Angabe {
+    k: Bezeichnung
+    v: Inhalt
+  }
+  Plan "1" *-- "18" Bahn
+  Bahn "1" *-- "1..60" Lauf
+  Lauf "1" *-- "2..1000" Punkt
+  Lauf "1" *-- "0..60" Angabe
